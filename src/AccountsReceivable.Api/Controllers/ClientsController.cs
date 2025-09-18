@@ -1,16 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
-using AccountsReceivable.Infrastructure.Data;
+using AccountsReceivable.Core.Interfaces;
 
 namespace AccountsReceivable.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ClientsController : ControllerBase
+public class ClientsController(IClientRepository clientRepository) : ControllerBase
 {
     [HttpGet]
-    public ActionResult GetAll()
+    public async Task<ActionResult> GetAll()
     {
-        var clients = SeedData.GetClients();
+        var clients = await clientRepository.GetAllAsync();
         return Ok(clients);
     }
 }

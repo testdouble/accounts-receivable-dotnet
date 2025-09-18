@@ -16,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Register repositories
 builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+builder.Services.AddScoped<IClientRepository, ClientRepository>();
 
 // Register services
 builder.Services.AddScoped<ICurrencyService, UnreliableCurrencyService>();
