@@ -6,28 +6,23 @@ namespace AccountsReceivable.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class InvoicesController : ControllerBase
+public class InvoicesController(
+    IInvoiceRepository invoiceRepository,
+    ILogger<InvoicesController> logger
+) : ControllerBase
 {
-    private readonly IInvoiceRepository _invoiceRepository;
-    private readonly ILogger<InvoicesController> _logger;
-
-    public InvoicesController(IInvoiceRepository invoiceRepository, ILogger<InvoicesController> logger)
-    {
-        _invoiceRepository = invoiceRepository;
-        _logger = logger;
-    }
 
     [HttpGet]
     public async Task<ActionResult<List<Invoice>>> GetAll()
     {
-        var invoices = await _invoiceRepository.GetAllAsync();
+        var invoices = await invoiceRepository.GetAllAsync();
         return Ok(invoices);
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<Invoice>> GetById(Guid id)
     {
-        var invoice = await _invoiceRepository.GetByIdAsync(id);
+        var invoice = await invoiceRepository.GetByIdAsync(id);
         if (invoice == null)
         {
             return NotFound();
@@ -46,9 +41,9 @@ public class InvoicesController : ControllerBase
         invoice.Id = Guid.NewGuid();
         invoice.CreatedAt = DateTime.UtcNow;
 
-        var createdInvoice = await _invoiceRepository.AddAsync(invoice);
+        var createdInvoice = await invoiceRepository.AddAsync(invoice);
 
-        _logger.LogInformation("Creating invoice for client {Client}", invoice.Client);
+        logger.LogInformation("Creating invoice for client {Client}", invoice.Client);
 
         return CreatedAtAction(nameof(GetById), new { id = createdInvoice.Id }, createdInvoice);
     }
