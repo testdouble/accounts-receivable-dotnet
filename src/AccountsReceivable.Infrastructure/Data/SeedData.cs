@@ -6,18 +6,16 @@ public static class SeedData
 {
     public static List<Client> GetClients()
     {
-        return new List<Client>
-        {
-            new Client { Id = "circleci", Name = "CircleCi" },
-            new Client { Id = "newrelic", Name = "New Relic" }
-        };
+        return [
+            new() { Id = "circleci", Name = "CircleCi" },
+            new() { Id = "newrelic", Name = "New Relic" }
+        ];
     }
 
     public static List<Invoice> GetInvoices()
     {
-        return new List<Invoice>
-        {
-            new Invoice
+        return [
+            new()
             {
                 Id = Guid.Parse("4090510f-9db0-46e0-aeb7-1586e8bfa3fa"),
                 Client = "CircleCi",
@@ -26,9 +24,8 @@ public static class SeedData
                 Notes = "Please ensure payment is made within 30 days to avoid late fees",
                 CreatedAt = DateTime.Parse("2025-01-01"),
                 OriginalCurrency = "USD",
-                Projects = new List<LineItem>
-                {
-                    new LineItem
+                Projects = [
+                    new()
                     {
                         Name = "Complete CI/CD Pipeline Setup",
                         Description = "Set up comprehensive CI/CD pipeline with automated testing, deployment strategies, and monitoring integration",
@@ -36,7 +33,7 @@ public static class SeedData
                         PriceCents = 2500000,
                         Quantity = 1
                     },
-                    new LineItem
+                    new()
                     {
                         Name = "Performance Optimization Sprint",
                         Description = "Optimize build times and reduce resource consumption across all pipelines",
@@ -44,10 +41,9 @@ public static class SeedData
                         PriceCents = 1800000,
                         Quantity = 2
                     }
-                },
-                Services = new List<LineItem>
-                {
-                    new LineItem
+                ],
+                Services = [
+                    new()
                     {
                         Name = "24/7 Pipeline Monitoring",
                         Description = "Round-the-clock monitoring of critical pipelines with instant alert system",
@@ -55,7 +51,7 @@ public static class SeedData
                         PriceCents = 500000,
                         Quantity = 3
                     },
-                    new LineItem
+                    new()
                     {
                         Name = "Developer Training Workshop",
                         Description = "Comprehensive training on CI/CD best practices for development team",
@@ -63,9 +59,9 @@ public static class SeedData
                         PriceCents = 1200000,
                         Quantity = 1
                     }
-                }
+                ]
             },
-            new Invoice
+            new()
             {
                 Id = Guid.Parse("db866073-22f9-4c67-83bd-cf6ae1e1849f"),
                 Client = "New Relic",
@@ -74,9 +70,8 @@ public static class SeedData
                 Notes = "Thank you for your continued partnership. Please reference PO# NR-2025-001",
                 CreatedAt = DateTime.Parse("2025-01-05"),
                 OriginalCurrency = "USD",
-                Projects = new List<LineItem>
-                {
-                    new LineItem
+                Projects = [
+                    new()
                     {
                         Name = "Custom Dashboard Development",
                         Description = "Build custom monitoring dashboards with real-time data visualization and alerting",
@@ -84,7 +79,7 @@ public static class SeedData
                         PriceCents = 3500000,
                         Quantity = 1
                     },
-                    new LineItem
+                    new()
                     {
                         Name = "APM Integration Project",
                         Description = "Integrate Application Performance Monitoring across microservices architecture",
@@ -92,7 +87,7 @@ public static class SeedData
                         PriceCents = 2800000,
                         Quantity = 1
                     },
-                    new LineItem
+                    new()
                     {
                         Name = "Log Analytics Implementation",
                         Description = "Implement centralized log analytics with custom parsing and alerting rules",
@@ -100,10 +95,9 @@ public static class SeedData
                         PriceCents = 2200000,
                         Quantity = 1
                     }
-                },
-                Services = new List<LineItem>
-                {
-                    new LineItem
+                ],
+                Services = [
+                    new()
                     {
                         Name = "Performance Audit",
                         Description = "Comprehensive audit of system performance with detailed recommendations",
@@ -111,7 +105,7 @@ public static class SeedData
                         PriceCents = 800000,
                         Quantity = 2
                     },
-                    new LineItem
+                    new()
                     {
                         Name = "On-Call Support",
                         Description = "Priority support with 15-minute response time SLA",
@@ -119,9 +113,9 @@ public static class SeedData
                         PriceCents = 1500000,
                         Quantity = 1
                     }
-                }
+                ]
             }
-        };
+        ];
     }
 
     public static async Task InitializeAsync(AppDbContext context)

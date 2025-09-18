@@ -7,8 +7,8 @@ public class Invoice
     public string Attention { get; set; } = string.Empty;
     public DateTime DueDate { get; set; }
     public string Notes { get; set; } = string.Empty;
-    public List<LineItem> Projects { get; set; } = new();
-    public List<LineItem> Services { get; set; } = new();
+    public List<LineItem> Projects { get; set; } = [];
+    public List<LineItem> Services { get; set; } = [];
     public DateTime CreatedAt { get; set; }
     public string OriginalCurrency { get; set; } = "USD";
 }
