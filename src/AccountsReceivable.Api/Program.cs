@@ -21,27 +21,9 @@ builder.Services.AddScoped<IClientRepository, ClientRepository>();
 // Register services
 builder.Services.AddScoped<ICurrencyService, UnreliableCurrencyService>();
 
-// Configure CORS for Blazor
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("BlazorPolicy", policy =>
-    {
-        policy.WithOrigins("https://localhost:5001", "http://localhost:5000")
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials();
-    });
-});
-
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-}
-
 app.UseHttpsRedirection();
-app.UseCors("BlazorPolicy");
 app.UseAuthorization();
 app.MapControllers();
 
