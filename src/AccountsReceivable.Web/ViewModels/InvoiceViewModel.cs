@@ -9,8 +9,8 @@ public class InvoiceViewModel
     public required DateTime DueDate { get; set; }
     public required string Notes { get; set; }
 
-    public required List<LineItemViewModel> Projects { get; set; }
-    public required List<LineItemViewModel> Services { get; set; }
+    public required List<LineItemViewModel> Projects { get; set; } = [];
+    public required List<LineItemViewModel> Services { get; set; } = [];
 
     public decimal InvoiceTotal => Projects.Sum(p => p.Subtotal) + Projects.Sum(p => p.Subtotal);
     public string InvoiceIdDisplay => Id.ToString();

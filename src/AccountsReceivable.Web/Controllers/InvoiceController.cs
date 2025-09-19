@@ -60,7 +60,7 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
         },
             Clients = clients.Select(client => new DropdownItem
             {
-                Key = client.Id,
+                Key = client.Name,
                 Name = client.Name,
                 Selected = false
             }).ToList()
@@ -103,7 +103,7 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
                 },
                 Clients = clients.Select(client => new DropdownItem
                 {
-                    Key = client.Id,
+                    Key = client.Name,
                     Name = client.Name,
                     Selected = client.Name.Equals(invoice.Client)
                 }).ToList()
@@ -116,13 +116,35 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
     }
 
     [HttpPost]
-    public IActionResult AddProject()
+    public async Task<IActionResult> AddProject(InvoiceViewModel currentForm)
     {
-        return PartialView("_ProjectItem", new { Index = DateTime.Now.Ticks });
+        var clients = await invoiceService.GetClientsAsync();
+
+        currentForm.Projects.Add(new LineItemViewModel
+        {
+            Name = string.Empty,
+            Description = string.Empty,
+            UnitPrice = 0,
+            Quantity = 1,
+            Subtotal = 0
+        });
+
+        var viewModel = new InvoiceCreationViewModel
+        {
+            Invoice = currentForm,
+            Clients = clients.Select(client => new DropdownItem
+            {
+                Key = client.Name,
+                Name = client.Name,
+                Selected = client.Name.Equals(currentForm.Client)
+            }).ToList()
+        };
+
+        return PartialView("_InvoiceCreationForm", viewModel);
     }
 
     [HttpPost]
-    public IActionResult AddService()
+    public IActionResult AddService([FromBody]InvoiceViewModel currentForm)
     {
         return PartialView("_ServiceItem", new { Index = DateTime.Now.Ticks });
     }
