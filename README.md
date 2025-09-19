@@ -1,14 +1,15 @@
 # Accounts Receivable .NET
 
-A .NET-based invoice management system built with ASP.NET Core Web API and Blazor Server. This is an interview exercise designed to evaluate candidates' abilities to work with an existing codebase, identify issues, and implement new features.
+A .NET-based invoice management system built with ASP.NET Core MVC and Razor Pages with HTMX. This is an interview exercise designed to evaluate candidates' abilities to work with an existing codebase, identify issues, and implement new features.
 
 ## Technology Stack
 
 - **.NET 9.0** - Latest version of .NET
-- **ASP.NET Core Web API** - RESTful API backend
-- **Blazor Server** - Interactive server-side UI framework
+- **ASP.NET Core MVC** - Web application framework
+- **Razor Pages** - Server-side rendered UI
+- **HTMX** - Modern web interactions without JavaScript
+- **Tailwind CSS** - Utility-first CSS framework
 - **Entity Framework Core** - ORM with In-Memory database
-- **MudBlazor** - Material Design component library for Blazor
 - **xUnit** - Unit testing framework
 
 ## Project Structure
@@ -16,8 +17,6 @@ A .NET-based invoice management system built with ASP.NET Core Web API and Blazo
 ```
 accounts-receivable-dotnet/
 ├── src/
-│   ├── AccountsReceivable.Api/           # Web API project
-│   │   └── Controllers/                  # API endpoints
 │   ├── AccountsReceivable.Core/          # Domain models and interfaces
 │   │   ├── Entities/                     # Domain entities
 │   │   └── Interfaces/                   # Service interfaces
@@ -25,11 +24,11 @@ accounts-receivable-dotnet/
 │   │   ├── Data/                         # EF Core context and seed data
 │   │   ├── Repositories/                 # Repository implementations
 │   │   └── Services/                     # Currency service
-│   └── AccountsReceivable.Web/           # Blazor Server frontend
-│       ├── Components/                   # Blazor components
-│       │   ├── Layout/                   # Layout components
-│       │   └── Pages/                    # Page components
-│       └── Services/                     # Frontend services
+│   └── AccountsReceivable.Web/           # MVC Web application
+│       ├── Controllers/                  # MVC controllers
+│       ├── Views/                        # Razor views
+│       ├── ViewModels/                   # View models
+│       └── Services/                     # Application services
 └── tests/                                 # Test projects (to be added)
 ```
 
@@ -48,21 +47,14 @@ git clone [repository-url]
 cd accounts-receivable-dotnet
 ```
 
-2. Start the API server:
-```bash
-cd src/AccountsReceivable.Api
-dotnet run
-```
-The API will start on `http://localhost:5000`
-
-3. In a new terminal, start the Blazor Web application:
+2. Start the web application:
 ```bash
 cd src/AccountsReceivable.Web
 dotnet run
 ```
 The web application will start on `http://localhost:5001`
 
-4. Open your browser and navigate to `http://localhost:5001`
+3. Open your browser and navigate to `http://localhost:5001`
 
 ### Building the Solution
 
@@ -83,7 +75,7 @@ dotnet test
 - **Client Management**: Select from predefined clients (CircleCi, New Relic)
 - **Line Items**: Add projects and services with quantities and pricing
 - **Currency Selection**: Switch between USD, EUR, and JPY
-- **Responsive Design**: Mobile-friendly interface using MudBlazor
+- **Responsive Design**: Mobile-friendly interface using Tailwind CSS
 
 ### Known Issues
 The application has several intentional issues that candidates are expected to identify and fix:
@@ -151,19 +143,17 @@ If you complete the main task, consider these additional improvements:
 5. Add pagination for large invoice lists
 6. Create integration tests for the API endpoints
 
-## API Endpoints
+## Application Routes
+
+### Home
+- `GET /` - Invoice dashboard with listing
 
 ### Invoices
-- `GET /api/invoices` - Get all invoices
-- `GET /api/invoices/{id}` - Get invoice by ID
-- `POST /api/invoices` - Create new invoice
-
-### Clients
-- `GET /api/clients` - Get all available clients
-
-### Preferences
-- `GET /api/preferences` - Get user preferences
-- `PUT /api/preferences` - Update user preferences
+- `GET /Invoice/Details/{id}` - View invoice details
+- `GET /Invoice/New` - Create new invoice form
+- `POST /Invoice/Create` - Create new invoice
+- `POST /Invoice/AddProject` - Add product line item (HTMX)
+- `POST /Invoice/AddService` - Add service line item (HTMX)
 
 ## Currency Service
 
@@ -191,22 +181,22 @@ The application uses Entity Framework Core with an In-Memory database for simpli
 
 ```bash
 # Add a new migration (if switching to SQL database)
-dotnet ef migrations add MigrationName -p src/AccountsReceivable.Infrastructure -s src/AccountsReceivable.Api
+dotnet ef migrations add MigrationName -p src/AccountsReceivable.Infrastructure -s src/AccountsReceivable.Web
 
 # Update database
-dotnet ef database update -p src/AccountsReceivable.Infrastructure -s src/AccountsReceivable.Api
+dotnet ef database update -p src/AccountsReceivable.Infrastructure -s src/AccountsReceivable.Web
 
 # Add a package
 dotnet add package PackageName
 
-# Run specific project
-dotnet run --project src/AccountsReceivable.Api
+# Run the web application
+dotnet run --project src/AccountsReceivable.Web
 ```
 
 ## Troubleshooting
 
 ### Port Already in Use
-If ports 5000 or 5001 are already in use, you can change them in the `launchSettings.json` files in each project.
+If port 5001 is already in use, you can change it in the `launchSettings.json` file in the Web project.
 
 ### Currency Service Failures
 The currency service is designed to fail intermittently. This is intentional and part of the exercise.

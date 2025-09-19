@@ -1,32 +1,20 @@
-using System.Net.Http.Json;
 using AccountsReceivable.Core.Entities;
 using AccountsReceivable.Core.Interfaces;
 
 namespace AccountsReceivable.Web.Services;
 
-public class InvoiceService
+public class InvoiceService(IInvoiceRepository invoiceRepository, IClientRepository clientRepository, ICurrencyService currencyService, ILogger<InvoiceService> logger)
+
 {
-    private readonly HttpClient _httpClient;
-    private readonly ICurrencyService _currencyService;
-    private readonly ILogger<InvoiceService> _logger;
-
-    public InvoiceService(HttpClient httpClient, ICurrencyService currencyService, ILogger<InvoiceService> logger)
-    {
-        _httpClient = httpClient;
-        _currencyService = currencyService;
-        _logger = logger;
-    }
-
     public async Task<List<Invoice>> GetAllInvoicesAsync()
     {
         try
         {
-            var invoices = await _httpClient.GetFromJsonAsync<List<Invoice>>("invoices");
-            return invoices ?? new List<Invoice>();
+            return await invoiceRepository.GetAllAsync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to fetch invoices");
+            logger.LogError(ex, "Failed to fetch invoices");
             return new List<Invoice>();
         }
     }
@@ -35,11 +23,11 @@ public class InvoiceService
     {
         try
         {
-            return await _httpClient.GetFromJsonAsync<Invoice>($"invoices/{id}");
+            return await invoiceRepository.GetByIdAsync(id);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to fetch invoice {Id}", id);
+            logger.LogError(ex, "Failed to fetch invoice {Id}", id);
             return null;
         }
     }
@@ -48,16 +36,11 @@ public class InvoiceService
     {
         try
         {
-            var response = await _httpClient.PostAsJsonAsync("invoices", invoice);
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<Invoice>();
-            }
-            return null;
+            return await invoiceRepository.AddAsync(invoice);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to create invoice");
+            logger.LogError(ex, "Failed to create invoice");
             return null;
         }
     }
@@ -66,12 +49,11 @@ public class InvoiceService
     {
         try
         {
-            var clients = await _httpClient.GetFromJsonAsync<List<Client>>("clients");
-            return clients ?? new List<Client>();
+            return await clientRepository.GetAllAsync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to fetch clients");
+            logger.LogError(ex, "Failed to fetch clients");
             return new List<Client>();
         }
     }
@@ -86,12 +68,12 @@ public class InvoiceService
     {
         try
         {
-            var converted = await _currencyService.ConvertAsync(amount, from, to);
+            var converted = await currencyService.ConvertAsync(amount, from, to);
             return converted ?? amount;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to convert currency from {From} to {To}", from, to);
+            logger.LogError(ex, "Failed to convert currency from {From} to {To}", from, to);
             return amount;
         }
     }

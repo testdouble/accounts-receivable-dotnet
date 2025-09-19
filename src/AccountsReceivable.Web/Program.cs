@@ -17,18 +17,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Register repositories
 builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+builder.Services.AddScoped<IClientRepository, ClientRepository>();
 
 // Register services
 builder.Services.AddScoped<ICurrencyService, UnreliableCurrencyService>();
 builder.Services.AddScoped<PreferencesService>();
-
-// Configure HttpClient for API calls - must be after ICurrencyService registration
-builder.Services.AddHttpClient<InvoiceService>(client =>
-{
-    var apiPort = Environment.GetEnvironmentVariable("ApiPort") ?? "5000";
-    client.BaseAddress = new Uri($"http://localhost:{apiPort}/api/");
-    Console.WriteLine($"Configured HttpClient with BaseAddress: http://localhost:{apiPort}/api/");
-});
+builder.Services.AddScoped<InvoiceService>();
 
 var app = builder.Build();
 
@@ -38,9 +32,9 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
-}
 
-app.UseHttpsRedirection();
+    app.UseHttpsRedirection();
+}
 
 app.UseAntiforgery();
 
