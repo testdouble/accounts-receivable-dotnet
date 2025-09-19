@@ -3,8 +3,7 @@ using AccountsReceivable.Core.Interfaces;
 
 namespace AccountsReceivable.Web.Services;
 
-public class InvoiceService(IInvoiceRepository invoiceRepository, IClientRepository clientRepository, ICurrencyService currencyService, ILogger<InvoiceService> logger)
-
+public class InvoiceService(IInvoiceRepository invoiceRepository, IClientRepository clientRepository, ICurrencyService currencyService)
 {
     public async Task<List<Invoice>> GetAllInvoicesAsync()
     {
