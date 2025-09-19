@@ -34,6 +34,6 @@ public class InvoiceService(IInvoiceRepository invoiceRepository, IClientReposit
     public async Task<decimal> ConvertCurrencyAsync(decimal amount, string from, string to)
     {
         var converted = await currencyService.ConvertAsync(amount, from, to);
-        return converted ?? amount;
+        return converted;
     }
 }

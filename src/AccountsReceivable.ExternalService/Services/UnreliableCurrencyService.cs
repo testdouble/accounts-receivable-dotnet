@@ -1,6 +1,6 @@
 using AccountsReceivable.Core.Interfaces;
 
-namespace AccountsReceivable.Infrastructure.Services;
+namespace AccountsReceivable.ExternalService.Services;
 
 public class UnreliableCurrencyService : ICurrencyService
 {
@@ -27,7 +27,7 @@ public class UnreliableCurrencyService : ICurrencyService
         }
     };
 
-    public async Task<decimal?> GetExchangeRateAsync(string from, string to)
+    public async Task<decimal> GetExchangeRateAsync(string from, string to)
     {
         // Simulate network delay
         await Task.Delay(_random.Next(100, 500));
@@ -41,26 +41,17 @@ public class UnreliableCurrencyService : ICurrencyService
         from = from.ToUpperInvariant();
         to = to.ToUpperInvariant();
 
-        if (_exchangeRates.TryGetValue(from, out var fromRates) &&
-            fromRates.TryGetValue(to, out var rate))
-        {
-            return rate;
-        }
-
-        return null;
+        var rate = _exchangeRates[from][to];
+        return rate;
     }
 
-    public async Task<decimal?> ConvertAsync(decimal amount, string from, string to)
+    public async Task<decimal> ConvertAsync(decimal amount, string from, string to)
     {
         var rate = await GetExchangeRateAsync(from, to);
-        if (rate.HasValue)
-        {
-            return amount * rate.Value;
-        }
-        return null;
+        return amount * rate;
     }
 
-    private async Task<decimal?> SimulateFailureAsync()
+    private async Task<decimal> SimulateFailureAsync()
     {
         var failureType = _random.Next(3);
 
@@ -86,7 +77,7 @@ public class UnreliableCurrencyService : ICurrencyService
                 };
 
             default:
-                return null;
+                throw new Exception("This should never happen");
         }
     }
 }

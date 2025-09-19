@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using AccountsReceivable.Core.Interfaces;
 using AccountsReceivable.Infrastructure.Data;
 using AccountsReceivable.Infrastructure.Repositories;
-using AccountsReceivable.Infrastructure.Services;
 using AccountsReceivable.Web.Services;
+using AccountsReceivable.ExternalService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

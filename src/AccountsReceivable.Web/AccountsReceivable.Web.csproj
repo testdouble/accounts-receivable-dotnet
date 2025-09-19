@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AccountsReceivable.Core\AccountsReceivable.Core.csproj" />
     <ProjectReference Include="..\AccountsReceivable.Infrastructure\AccountsReceivable.Infrastructure.csproj" />
+    <ProjectReference Include="..\AccountsReceivable.ExternalService\AccountsReceivable.ExternalService.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

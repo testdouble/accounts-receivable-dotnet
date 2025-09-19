@@ -50,7 +50,7 @@ cd accounts-receivable-dotnet
 2. Start the web application:
 ```bash
 cd src/AccountsReceivable.Web
-dotnet run
+./run.sh
 ```
 The web application will start on `http://localhost:5001`
 
