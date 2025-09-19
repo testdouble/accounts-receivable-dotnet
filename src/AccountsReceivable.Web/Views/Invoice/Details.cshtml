@@ -1,4 +1,4 @@
-@model AccountsReceivable.Core.Entities.Invoice
+@model AccountsReceivable.Web.ViewModels.InvoiceDetailsViewModel
 @{
     ViewData["Title"] = "Invoice Details";
     Layout = "_Layout";
@@ -21,7 +21,7 @@
                 <svg class="flex-shrink-0 h-5 w-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M5.555 17.776l8-16 .894.448-8 16-.894-.448z" />
                 </svg>
-                <span class="ml-4 text-sm font-medium text-gray-500">Invoice @Model.Id.ToString().Substring(0, 8)</span>
+                <span class="ml-4 text-sm font-medium text-gray-500">Invoice @Model.InvoiceIdDisplay</span>
             </div>
         </li>
     </ol>
@@ -39,18 +39,22 @@
                 <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">@Model.Client</dd>
             </div>
             <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                <dt class="text-sm font-medium text-gray-500">Attention</dt>
+                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">@Model.Attention</dd>
+            </div>
+            <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                 <dt class="text-sm font-medium text-gray-500">Due Date</dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">@Model.DueDate.ToString("MMMM dd, yyyy")</dd>
+                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">@Model.DueDateDisplay</dd>
             </div>
             <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                 <dt class="text-sm font-medium text-gray-500">Note</dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">@(string.IsNullOrWhiteSpace(Model.Notes) ? "No notes" : Model.Notes)</dd>
+                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">@Model.NotesDisplay</dd>
             </div>
         </dl>
     </div>
 </div>
 
-@if (Model.Projects?.Any() == true)
+@if (Model.HasProjects)
 {
     <div class="mt-8">
         <h4 class="text-lg font-medium text-gray-900 mb-4">Projects</h4>
@@ -71,9 +75,9 @@
                         <tr>
                             <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">@item.Name</td>
                             <td class="px-3 py-4 text-sm text-gray-500">@item.Description</td>
-                            <td class="px-3 py-4 text-sm text-gray-500">@((item.PriceCents / 100m).ToString("C"))</td>
+                            <td class="px-3 py-4 text-sm text-gray-500">@item.UnitPriceDisplay</td>
                             <td class="px-3 py-4 text-sm text-gray-500">@item.Quantity</td>
-                            <td class="px-3 py-4 text-sm text-gray-500">@((item.Quantity * (item.PriceCents / 100m)).ToString("C"))</td>
+                            <td class="px-3 py-4 text-sm text-gray-500">@item.SubtotalDisplay</td>
                         </tr>
                     }
                 </tbody>
@@ -82,7 +86,7 @@
     </div>
 }
 
-@if (Model.Services?.Any() == true)
+@if (Model.HasServices)
 {
     <div class="mt-8">
         <h4 class="text-lg font-medium text-gray-900 mb-4">Services</h4>
@@ -103,9 +107,9 @@
                         <tr>
                             <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">@item.Name</td>
                             <td class="px-3 py-4 text-sm text-gray-500">@item.Description</td>
-                            <td class="px-3 py-4 text-sm text-gray-500">@((item.PriceCents / 100m).ToString("C"))</td>
+                            <td class="px-3 py-4 text-sm text-gray-500">@item.UnitPriceDisplay</td>
                             <td class="px-3 py-4 text-sm text-gray-500">@item.Quantity</td>
-                            <td class="px-3 py-4 text-sm text-gray-500">@((item.Quantity * (item.PriceCents / 100m)).ToString("C"))</td>
+                            <td class="px-3 py-4 text-sm text-gray-500">@item.SubtotalDisplay</td>
                         </tr>
                     }
                 </tbody>
@@ -114,14 +118,14 @@
     </div>
 }
 
-@if (Model.Projects?.Any() == true || Model.Services?.Any() == true)
+@if (Model.HasLineItems)
 {
     <div class="mt-8">
         <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:rounded-lg">
             <div class="flex justify-between items-center">
                 <h4 class="text-lg font-medium text-gray-900">Invoice Total</h4>
                 <div class="text-xl font-bold text-gray-900">
-                    @(((Model.Projects?.Sum(x => x.Quantity * (x.PriceCents / 100m)) ?? 0) + (Model.Services?.Sum(x => x.Quantity * (x.PriceCents / 100m)) ?? 0)).ToString("C"))
+                    @Model.InvoiceTotalDisplay
                 </div>
             </div>
         </div>

@@ -39,7 +39,7 @@ public static class SeedData
                         Description = "Monthly server costs.",
                         DiscountPercent = null,
                         PriceCents = 3800_00,
-                        Quantity = 2
+                        Quantity = 1
                     }
                 ],
                 Services = [

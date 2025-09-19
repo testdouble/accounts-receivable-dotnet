@@ -10,9 +10,7 @@ public class InvoiceRepository(AppDbContext context) : IInvoiceRepository
 
     public async Task<List<Invoice>> GetAllAsync()
     {
-        return await context.Invoices
-            .OrderByDescending(i => i.CreatedAt)
-            .ToListAsync();
+        return await context.Invoices.ToListAsync();
     }
 
     public async Task<Invoice?> GetByIdAsync(Guid id)
@@ -26,10 +24,5 @@ public class InvoiceRepository(AppDbContext context) : IInvoiceRepository
         context.Invoices.Add(invoice);
         await context.SaveChangesAsync();
         return invoice;
-    }
-
-    public async Task<bool> ExistsAsync(Guid id)
-    {
-        return await context.Invoices.AnyAsync(i => i.Id == id);
     }
 }
