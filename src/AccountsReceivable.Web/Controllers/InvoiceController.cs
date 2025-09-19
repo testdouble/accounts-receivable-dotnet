@@ -116,11 +116,11 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddProject(InvoiceViewModel currentForm)
+    public IActionResult AddProject(InvoiceViewModel currentForm)
     {
-        var clients = await invoiceService.GetClientsAsync();
+        var projects = currentForm.Projects;
 
-        currentForm.Projects.Add(new LineItemViewModel
+        projects.Add(new LineItemViewModel
         {
             Name = string.Empty,
             Description = string.Empty,
@@ -129,23 +129,23 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
             Subtotal = 0
         });
 
-        var viewModel = new InvoiceCreationViewModel
-        {
-            Invoice = currentForm,
-            Clients = clients.Select(client => new DropdownItem
-            {
-                Key = client.Name,
-                Name = client.Name,
-                Selected = client.Name.Equals(currentForm.Client)
-            }).ToList()
-        };
-
-        return PartialView("_InvoiceCreationForm", viewModel);
+        return PartialView("_NewProjects", projects);
     }
 
     [HttpPost]
-    public IActionResult AddService([FromBody]InvoiceViewModel currentForm)
+    public IActionResult AddService(InvoiceViewModel currentForm)
     {
-        return PartialView("_ServiceItem", new { Index = DateTime.Now.Ticks });
+        var services = currentForm.Services;
+
+        services.Add(new LineItemViewModel
+        {
+            Name = string.Empty,
+            Description = string.Empty,
+            UnitPrice = 0,
+            Quantity = 1,
+            Subtotal = 0
+        });
+
+        return PartialView("_NewServices", services);
     }
 }
