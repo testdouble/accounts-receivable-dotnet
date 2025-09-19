@@ -70,46 +70,34 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(Invoice invoice)
+    public async Task<IActionResult> Create(InvoiceViewModel submittedInvoice)
     {
-        if (!ModelState.IsValid)
+        var invoice = new Invoice
         {
-            var clients = await invoiceService.GetClientsAsync();
-            var viewModel = new InvoiceCreationViewModel
+            Id = Guid.NewGuid(),
+            Client = submittedInvoice.Client,
+            Attention = submittedInvoice.Attention,
+            DueDate = submittedInvoice.DueDate,
+            Notes = submittedInvoice.Notes,
+            Projects = submittedInvoice.Projects.Select(project => new LineItem
             {
-                Invoice =  new InvoiceViewModel
-                {
-                    Id = invoice.Id,
-                    Client = invoice.Client,
-                    Attention = invoice.Attention,
-                    DueDate = invoice.DueDate,
-                    Notes = invoice.Notes,
-                    Projects = invoice.Projects.Select(p => new LineItemViewModel
-                    {
-                        Name = p.Name,
-                        Description = p.Description,
-                        UnitPrice = p.PriceCents / 100m,
-                        Quantity = p.Quantity,
-                        Subtotal = p.Quantity * (p.PriceCents / 100m)
-                    }).ToList(),
-                    Services = invoice.Services.Select(s => new LineItemViewModel
-                    {
-                        Name = s.Name,
-                        Description = s.Description,
-                        UnitPrice = s.PriceCents / 100m,
-                        Quantity = s.Quantity,
-                        Subtotal = s.Quantity * (s.PriceCents / 100m)
-                    }).ToList()
-                },
-                Clients = clients.Select(client => new DropdownItem
-                {
-                    Key = client.Name,
-                    Name = client.Name,
-                    Selected = client.Name.Equals(invoice.Client)
-                }).ToList()
-            };
-            return View("New", viewModel);
-        }
+                Name = project.Name,
+                Description = project.Description,
+                DiscountPercent = null,
+                PriceCents = decimal.ToInt32(project.UnitPrice),
+                Quantity = project.Quantity
+            }).ToList(),
+            Services = submittedInvoice.Services.Select(service => new LineItem
+            {
+                Name = service.Name,
+                Description = service.Description,
+                DiscountPercent = null,
+                PriceCents = decimal.ToInt32(service.UnitPrice),
+                Quantity = service.Quantity
+            }).ToList(),
+            CreatedAt = DateTime.UtcNow,
+            OriginalCurrency = "USD" // TODO switch to using what's in the cookies
+        };
 
         await invoiceService.CreateInvoiceAsync(invoice);
         return RedirectToAction("Details", new { id = invoice.Id });
