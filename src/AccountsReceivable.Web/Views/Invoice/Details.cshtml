@@ -53,7 +53,7 @@
 @if (Model.Projects?.Any() == true)
 {
     <div class="mt-8">
-        <h4 class="text-lg font-medium text-gray-900 mb-4">Products</h4>
+        <h4 class="text-lg font-medium text-gray-900 mb-4">Projects</h4>
         <div class="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
@@ -77,15 +77,6 @@
                         </tr>
                     }
                 </tbody>
-                <tfoot>
-                    <tr>
-                        <th scope="row" colspan="4" class="hidden pl-6 pr-3 pt-4 pb-4 text-right text-sm font-semibold text-gray-900 sm:table-cell md:pl-0">Products Total</th>
-                        <th scope="row" class="pl-4 pr-3 pt-4 text-left text-sm font-semibold text-gray-900 sm:hidden">Products Total</th>
-                        <td class="pl-3 pt-4 pb-4 text-left text-sm font-semibold text-gray-900 sm:pr-6 md:pr-0" data-currency data-amount="@(Model.Projects.Sum(x => x.Quantity * (x.PriceCents / 100m)))">
-                            @(Model.Projects.Sum(x => x.Quantity * (x.PriceCents / 100m)).ToString("C"))
-                        </td>
-                    </tr>
-                </tfoot>
             </table>
         </div>
     </div>
@@ -118,15 +109,6 @@
                         </tr>
                     }
                 </tbody>
-                <tfoot>
-                    <tr>
-                        <th scope="row" colspan="4" class="hidden pl-6 pr-3 pt-4 pb-4 text-right text-sm font-semibold text-gray-900 sm:table-cell md:pl-0">Services Total</th>
-                        <th scope="row" class="pl-4 pr-3 pt-4 text-left text-sm font-semibold text-gray-900 sm:hidden">Services Total</th>
-                        <td class="pl-3 pt-4 pb-4 text-left text-sm font-semibold text-gray-900 sm:pr-6 md:pr-0" data-currency data-amount="@(Model.Services.Sum(x => x.Quantity * (x.PriceCents / 100m)))">
-                            @(Model.Services.Sum(x => x.Quantity * (x.PriceCents / 100m)).ToString("C"))
-                        </td>
-                    </tr>
-                </tfoot>
             </table>
         </div>
     </div>
