@@ -19,45 +19,53 @@ public static class SeedData
             {
                 Id = Guid.Parse("4090510f-9db0-46e0-aeb7-1586e8bfa3fa"),
                 Client = "CircleCi",
-                Attention = "Accounts Payable",
+                Attention = "Bo <bo@circleci.com>",
                 DueDate = DateTime.Parse("2025-01-30"),
-                Notes = "Please ensure payment is made within 30 days to avoid late fees",
+                Notes = "Send monthly invoices.",
                 CreatedAt = DateTime.Parse("2025-01-01"),
                 OriginalCurrency = "USD",
                 Projects = [
                     new()
                     {
-                        Name = "Complete CI/CD Pipeline Setup",
-                        Description = "Set up comprehensive CI/CD pipeline with automated testing, deployment strategies, and monitoring integration",
-                        DiscountPercent = null,
-                        PriceCents = 2500000,
+                        Name = "Anti-virus Software	",
+                        Description = "Subscription service for virus software.	",
+                        DiscountPercent = 40,
+                        PriceCents = 200_00,
                         Quantity = 1
                     },
                     new()
                     {
-                        Name = "Performance Optimization Sprint",
-                        Description = "Optimize build times and reduce resource consumption across all pipelines",
-                        DiscountPercent = 10,
-                        PriceCents = 1800000,
+                        Name = "AWS",
+                        Description = "Monthly server costs.",
+                        DiscountPercent = null,
+                        PriceCents = 3800_00,
                         Quantity = 2
                     }
                 ],
                 Services = [
                     new()
                     {
-                        Name = "24/7 Pipeline Monitoring",
-                        Description = "Round-the-clock monitoring of critical pipelines with instant alert system",
+                        Name = "Software Development",
+                        Description = "Refactor of addresses module.",
                         DiscountPercent = null,
-                        PriceCents = 500000,
-                        Quantity = 3
+                        PriceCents = 150_00,
+                        Quantity = 8
                     },
                     new()
                     {
-                        Name = "Developer Training Workshop",
-                        Description = "Comprehensive training on CI/CD best practices for development team",
-                        DiscountPercent = 5,
-                        PriceCents = 1200000,
-                        Quantity = 1
+                        Name = "Software Development",
+                        Description = "Extract micro-service.",
+                        DiscountPercent = null,
+                        PriceCents = 150_00,
+                        Quantity = 12
+                    },
+                    new()
+                    {
+                        Name = "Software Development",
+                        Description = "Deploy new staging environment.",
+                        DiscountPercent = null,
+                        PriceCents = 150_00,
+                        Quantity = 9
                     }
                 ]
             },
@@ -65,53 +73,53 @@ public static class SeedData
             {
                 Id = Guid.Parse("db866073-22f9-4c67-83bd-cf6ae1e1849f"),
                 Client = "New Relic",
-                Attention = "Engineering Department",
+                Attention = "Matan <Matan@new-relic.com>",
                 DueDate = DateTime.Parse("2025-02-15"),
-                Notes = "Thank you for your continued partnership. Please reference PO# NR-2025-001",
+                Notes = "Send weekly invoices.",
                 CreatedAt = DateTime.Parse("2025-01-05"),
-                OriginalCurrency = "USD",
+                OriginalCurrency = "CAD",
                 Projects = [
                     new()
                     {
-                        Name = "Custom Dashboard Development",
-                        Description = "Build custom monitoring dashboards with real-time data visualization and alerting",
+                        Name = "Video Software",
+                        Description = "Subscription service for video software.",
                         DiscountPercent = null,
-                        PriceCents = 3500000,
+                        PriceCents = 140_00,
                         Quantity = 1
                     },
                     new()
                     {
-                        Name = "APM Integration Project",
-                        Description = "Integrate Application Performance Monitoring across microservices architecture",
-                        DiscountPercent = 15,
-                        PriceCents = 2800000,
-                        Quantity = 1
-                    },
-                    new()
-                    {
-                        Name = "Log Analytics Implementation",
-                        Description = "Implement centralized log analytics with custom parsing and alerting rules",
-                        DiscountPercent = null,
-                        PriceCents = 2200000,
+                        Name = "Heroku",
+                        Description = "Monthly server costs.",
+                        DiscountPercent = 50,
+                        PriceCents = 280_00,
                         Quantity = 1
                     }
                 ],
                 Services = [
                     new()
                     {
-                        Name = "Performance Audit",
-                        Description = "Comprehensive audit of system performance with detailed recommendations",
+                        Name = "Software Development",
+                        Description = "Refactor of node modules.",
                         DiscountPercent = null,
-                        PriceCents = 800000,
-                        Quantity = 2
+                        PriceCents = 150_00,
+                        Quantity = 8
                     },
                     new()
                     {
-                        Name = "On-Call Support",
-                        Description = "Priority support with 15-minute response time SLA",
+                        Name = "Software Development",
+                        Description = "Extract service layer.",
                         DiscountPercent = 20,
-                        PriceCents = 1500000,
-                        Quantity = 1
+                        PriceCents = 150_00,
+                        Quantity = 12
+                    },
+                    new()
+                    {
+                        Name = "Software Development",
+                        Description = "Deploy product environments.",
+                        DiscountPercent = 20,
+                        PriceCents = 150_00,
+                        Quantity = 9
                     }
                 ]
             }
