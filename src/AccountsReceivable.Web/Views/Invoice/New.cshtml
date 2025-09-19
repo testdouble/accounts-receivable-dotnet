@@ -1,4 +1,4 @@
-@model AccountsReceivable.Web.ViewModels.NewInvoiceViewModel
+@model AccountsReceivable.Web.ViewModels.InvoiceCreationViewModel
 @{
     ViewData["Title"] = "New Invoice";
     Layout = "_Layout";
@@ -21,7 +21,7 @@
                         <option value="">Select a client...</option>
                         @foreach (var client in Model.Clients)
                         {
-                            <option value="@client.Name" @(Model.Invoice.Client == client.Name ? "selected" : "")>@client.Name</option>
+                            <option value="@client.Key" @(client.Selected ? "selected" : "")>@client.Name</option>
                         }
                     </select>
                 </div>
@@ -60,7 +60,6 @@
                               required
                               class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">@Model.Invoice.Notes</textarea>
                 </div>
-                <p class="mt-3 text-sm leading-6 text-gray-600">Note for this invoice.</p>
             </div>
 
             <!-- Projects Section -->
@@ -77,7 +76,7 @@
                 </div>
 
                 <div id="projects-container" class="mt-4 space-y-4">
-                    @if (Model.Invoice.Projects?.Any() == true)
+                    @if (Model.Invoice.HasProjects)
                     {
                         @foreach (var (project, i) in Model.Invoice.Projects.Select((project, index) => (project, index)))
                         {
@@ -107,16 +106,10 @@
                                 <div class="sm:col-span-2">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Price (cents)</label>
                                     <input type="number"
-                                           name="Projects[@i].PriceCents"
-                                           value="@project.PriceCents"
+                                           name="Projects[@i].UnitPrice"
+                                           value="@project.UnitPrice"
                                            min="0"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                </div>
-                                <div class="sm:col-span-1">
-                                    <label class="block text-sm font-medium leading-6 text-gray-900">Total</label>
-                                    <div class="block w-full py-1.5 text-gray-500 text-sm">
-                                        $<span class="line-total">@((project.Quantity * (project.PriceCents / 100m)).ToString("F2"))</span>
-                                    </div>
                                 </div>
                                 <div class="sm:col-span-1 flex items-end">
                                     <button type="button"
@@ -149,46 +142,40 @@
                 </div>
 
                 <div id="services-container" class="mt-4 space-y-4">
-                    @if (Model.Invoice.Services?.Any() == true)
+                    @if (Model.Invoice.HasServices)
                     {
-                        @for (int i = 0; i < Model.Invoice.Services.Count; i++)
+                        @foreach (var (service, i) in Model.Invoice.Services.Select((service, i) => (service, i)))
                         {
                             <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-12 p-4 border border-gray-200 rounded-md">
                                 <div class="sm:col-span-3">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Name</label>
                                     <input type="text"
                                            name="Services[@i].Name"
-                                           value="@Model.Invoice.Services[i].Name"
+                                           value="@service.Name"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 </div>
                                 <div class="sm:col-span-3">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Description</label>
                                     <input type="text"
                                            name="Services[@i].Description"
-                                           value="@Model.Invoice.Services[i].Description"
+                                           value="@service.Description"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Quantity</label>
                                     <input type="number"
                                            name="Services[@i].Quantity"
-                                           value="@Model.Invoice.Services[i].Quantity"
+                                           value="@service.Quantity"
                                            min="0"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Price (cents)</label>
                                     <input type="number"
-                                           name="Services[@i].PriceCents"
-                                           value="@Model.Invoice.Services[i].PriceCents"
+                                           name="Services[@i].UnitPrice"
+                                           value="@service.UnitPrice"
                                            min="0"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                </div>
-                                <div class="sm:col-span-1">
-                                    <label class="block text-sm font-medium leading-6 text-gray-900">Total</label>
-                                    <div class="block w-full py-1.5 text-gray-500 text-sm">
-                                        $<span class="line-total">@((Model.Invoice.Services[i].Quantity * (Model.Invoice.Services[i].PriceCents / 100m)).ToString("F2"))</span>
-                                    </div>
                                 </div>
                                 <div class="sm:col-span-1 flex items-end">
                                     <button type="button"
@@ -218,21 +205,3 @@
         </form>
     </div>
 </div>
-
-<script>
-    // Update line totals when quantity or price changes
-    document.addEventListener('input', function(e) {
-        if (e.target.matches('input[name*="Quantity"], input[name*="PriceCents"]')) {
-            const container = e.target.closest('.grid');
-            const quantityInput = container.querySelector('input[name*="Quantity"]');
-            const priceInput = container.querySelector('input[name*="PriceCents"]');
-            const totalSpan = container.querySelector('.line-total');
-
-            const quantity = parseFloat(quantityInput.value) || 0;
-            const priceCents = parseFloat(priceInput.value) || 0;
-            const total = quantity * (priceCents / 100);
-
-            totalSpan.textContent = total.toFixed(2);
-        }
-    });
-</script>

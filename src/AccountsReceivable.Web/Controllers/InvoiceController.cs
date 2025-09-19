@@ -15,7 +15,7 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
             return NotFound();
         }
 
-        var viewModel = new InvoiceDetailsViewModel
+        var viewModel = new InvoiceViewModel
         {
             Id = invoice.Id,
             Client = invoice.Client,
@@ -40,21 +40,32 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
             }).ToList()
         };
 
-        viewModel.ProjectsTotal = viewModel.Projects.Sum(p => p.Subtotal);
-        viewModel.ServicesTotal = viewModel.Services.Sum(s => s.Subtotal);
-        viewModel.InvoiceTotal = viewModel.ProjectsTotal + viewModel.ServicesTotal;
-
         return View(viewModel);
     }
 
     public async Task<IActionResult> New()
     {
         var clients = await invoiceService.GetClientsAsync();
-        var viewModel = new NewInvoiceViewModel
+        var viewModel = new InvoiceCreationViewModel
         {
-            Invoice = new Invoice(),
-            Clients = clients
+            Invoice = new InvoiceViewModel
+        {
+            Id = Guid.NewGuid(),
+            Client = string.Empty,
+            Attention = string.Empty,
+            DueDate = DateTime.Today,
+            Notes = string.Empty,
+            Projects = [],
+            Services = []
+        },
+            Clients = clients.Select(client => new DropdownItem
+            {
+                Key = client.Id,
+                Name = client.Name,
+                Selected = false
+            }).ToList()
         };
+
         return View(viewModel);
     }
 
@@ -64,10 +75,38 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
         if (!ModelState.IsValid)
         {
             var clients = await invoiceService.GetClientsAsync();
-            var viewModel = new NewInvoiceViewModel
+            var viewModel = new InvoiceCreationViewModel
             {
-                Invoice = invoice,
-                Clients = clients
+                Invoice =  new InvoiceViewModel
+                {
+                    Id = invoice.Id,
+                    Client = invoice.Client,
+                    Attention = invoice.Attention,
+                    DueDate = invoice.DueDate,
+                    Notes = invoice.Notes,
+                    Projects = invoice.Projects.Select(p => new LineItemViewModel
+                    {
+                        Name = p.Name,
+                        Description = p.Description,
+                        UnitPrice = p.PriceCents / 100m,
+                        Quantity = p.Quantity,
+                        Subtotal = p.Quantity * (p.PriceCents / 100m)
+                    }).ToList(),
+                    Services = invoice.Services.Select(s => new LineItemViewModel
+                    {
+                        Name = s.Name,
+                        Description = s.Description,
+                        UnitPrice = s.PriceCents / 100m,
+                        Quantity = s.Quantity,
+                        Subtotal = s.Quantity * (s.PriceCents / 100m)
+                    }).ToList()
+                },
+                Clients = clients.Select(client => new DropdownItem
+                {
+                    Key = client.Id,
+                    Name = client.Name,
+                    Selected = client.Name.Equals(invoice.Client)
+                }).ToList()
             };
             return View("New", viewModel);
         }

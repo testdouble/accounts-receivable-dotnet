@@ -10,7 +10,7 @@ public class NavigationController(InvoiceService invoiceService) : Controller
     {
         var invoices = await invoiceService.GetAllInvoicesAsync();
 
-        var viewModels = invoices.Select(invoice => new InvoiceNavigationViewModel
+        var viewModels = invoices.Select(invoice => new NavigationItemViewModel
         {
             Name = invoice.Client,
             Url = Url.Action("Details", "Invoice", new { id = invoice.Id }) ?? throw new Exception("Unable to route to the invoice details page")
