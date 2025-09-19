@@ -31,26 +31,19 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
     [HttpPost]
     public async Task<IActionResult> Create(Invoice invoice)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            try
+            var clients = await invoiceService.GetClientsAsync();
+            var viewModel = new NewInvoiceViewModel
             {
-                await invoiceService.CreateInvoiceAsync(invoice);
-                return RedirectToAction("Details", new { id = invoice.Id });
-            }
-            catch (Exception)
-            {
-                ModelState.AddModelError("", "Error creating invoice");
-            }
+                Invoice = invoice,
+                Clients = clients
+            };
+            return View("New", viewModel);
         }
 
-        var clients = await invoiceService.GetClientsAsync();
-        var viewModel = new NewInvoiceViewModel
-        {
-            Invoice = invoice,
-            Clients = clients
-        };
-        return View("New", viewModel);
+        await invoiceService.CreateInvoiceAsync(invoice);
+        return RedirectToAction("Details", new { id = invoice.Id });
     }
 
     [HttpPost]
