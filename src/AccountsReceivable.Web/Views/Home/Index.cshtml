@@ -1,0 +1,54 @@
+@model IEnumerable<AccountsReceivable.Core.Entities.Invoice>
+@{
+    ViewData["Title"] = "Invoices";
+    Layout = "_Layout";
+}
+
+<h1 class="text-2xl mb-2">Invoices</h1>
+
+<div class="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-200">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note</th>
+                <th colspan="3"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var (invoice, index) in Model.Select((invoice, index) => (invoice, index)))
+                {
+                    <tr class="@(index % 2 == 0 ? "bg-white" : "bg-gray-50")">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">@invoice.Client</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">@invoice.DueDate.ToString("MMM dd, yyyy")</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">@invoice.Notes</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 underline">
+                            <a href="@Url.Action("Details", "Invoice", new { id = invoice.Id })">Show</a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 underline">
+                            <a href="@Url.Action("Edit", "Invoice", new { id = invoice.Id })">Edit</a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"></td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                        No invoices found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<br>
+
+<a href="@Url.Action("New", "Invoice")" role="button" class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+    New Invoice
+</a>

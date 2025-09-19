@@ -1,5 +1,3 @@
-using AccountsReceivable.Web.Components;
-using MudBlazor.Services;
 using Microsoft.EntityFrameworkCore;
 using AccountsReceivable.Core.Interfaces;
 using AccountsReceivable.Infrastructure.Data;
@@ -10,11 +8,8 @@ using AccountsReceivable.Web.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
-
-// Add MudBlazor services
-builder.Services.AddMudServices();
+builder.Services.AddRazorPages();
+builder.Services.AddControllersWithViews();
 
 // Configure Entity Framework with In-Memory Database
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -47,12 +42,18 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+
+app.UseRouting();
+
+app.UseAuthorization();
+
+app.MapRazorPages();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 // Seed the database
 using (var scope = app.Services.CreateScope())
