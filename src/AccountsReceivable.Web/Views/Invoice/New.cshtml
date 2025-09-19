@@ -30,13 +30,12 @@
             </div>
 
             <div class="sm:col-span-3">
-                <label for="net-days" class="block text-sm font-medium leading-6 text-gray-900">Net Days</label>
+                <label for="due-date" class="block text-sm font-medium leading-6 text-gray-900">Due Date</label>
                 <div class="mt-2">
-                    <input type="number"
-                           id="net-days"
-                           name="NetDays"
-                           value="@Model.Invoice.NetDays"
-                           min="1"
+                    <input type="date"
+                           id="due-date"
+                           name="DueDate"
+                           value="@Model.Invoice.DueDate.ToString("yyyy-MM-dd")"
                            required
                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                 </div>
@@ -69,28 +68,28 @@
                 <div id="projects-container" class="mt-4 space-y-4">
                     @if (Model.Invoice.Projects?.Any() == true)
                     {
-                        @for (int i = 0; i < Model.Invoice.Projects.Count; i++)
+                        @foreach (var (project, i) in Model.Invoice.Projects.Select((project, index) => (project, index)))
                         {
                             <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-12 p-4 border border-gray-200 rounded-md">
-                                <div class="sm:col-span-3">
-                                    <label class="block text-sm font-medium leading-6 text-gray-900">Description</label>
-                                    <input type="text"
-                                           name="Projects[@i].Description"
-                                           value="@Model.Invoice.Projects[i].Description"
-                                           class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                </div>
                                 <div class="sm:col-span-3">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Name</label>
                                     <input type="text"
                                            name="Projects[@i].Name"
-                                           value="@Model.Invoice.Projects[i].Name"
+                                           value="@project.Name"
+                                           class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-sm font-medium leading-6 text-gray-900">Description</label>
+                                    <input type="text"
+                                           name="Projects[@i].Description"
+                                           value="@project.Description"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Quantity</label>
                                     <input type="number"
                                            name="Projects[@i].Quantity"
-                                           value="@Model.Invoice.Projects[i].Quantity"
+                                           value="@project.Quantity"
                                            min="0"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 </div>
@@ -98,14 +97,14 @@
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Price (cents)</label>
                                     <input type="number"
                                            name="Projects[@i].PriceCents"
-                                           value="@Model.Invoice.Projects[i].PriceCents"
+                                           value="@project.PriceCents"
                                            min="0"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 </div>
                                 <div class="sm:col-span-1">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Total</label>
                                     <div class="block w-full py-1.5 text-gray-500 text-sm">
-                                        $<span class="line-total">@((Model.Invoice.Projects[i].Quantity * (Model.Invoice.Projects[i].PriceCents / 100m)).ToString("F2"))</span>
+                                        $<span class="line-total">@((project.Quantity * (project.PriceCents / 100m)).ToString("F2"))</span>
                                     </div>
                                 </div>
                                 <div class="sm:col-span-1 flex items-end">
@@ -145,17 +144,17 @@
                         {
                             <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-12 p-4 border border-gray-200 rounded-md">
                                 <div class="sm:col-span-3">
-                                    <label class="block text-sm font-medium leading-6 text-gray-900">Description</label>
-                                    <input type="text"
-                                           name="Services[@i].Description"
-                                           value="@Model.Invoice.Services[i].Description"
-                                           class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                </div>
-                                <div class="sm:col-span-3">
                                     <label class="block text-sm font-medium leading-6 text-gray-900">Name</label>
                                     <input type="text"
                                            name="Services[@i].Name"
                                            value="@Model.Invoice.Services[i].Name"
+                                           class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-sm font-medium leading-6 text-gray-900">Description</label>
+                                    <input type="text"
+                                           name="Services[@i].Description"
+                                           value="@Model.Invoice.Services[i].Description"
                                            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 </div>
                                 <div class="sm:col-span-2">
