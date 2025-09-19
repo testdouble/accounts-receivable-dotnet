@@ -71,9 +71,9 @@
                         <tr>
                             <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">@item.Name</td>
                             <td class="px-3 py-4 text-sm text-gray-500">@item.Description</td>
-                            <td class="px-3 py-4 text-sm text-gray-500" data-currency data-amount="@(item.PriceCents / 100m)">@((item.PriceCents / 100m).ToString("C"))</td>
+                            <td class="px-3 py-4 text-sm text-gray-500">@((item.PriceCents / 100m).ToString("C"))</td>
                             <td class="px-3 py-4 text-sm text-gray-500">@item.Quantity</td>
-                            <td class="px-3 py-4 text-sm text-gray-500" data-currency data-amount="@(item.Quantity * (item.PriceCents / 100m))">@((item.Quantity * (item.PriceCents / 100m)).ToString("C"))</td>
+                            <td class="px-3 py-4 text-sm text-gray-500">@((item.Quantity * (item.PriceCents / 100m)).ToString("C"))</td>
                         </tr>
                     }
                 </tbody>
@@ -103,9 +103,9 @@
                         <tr>
                             <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">@item.Name</td>
                             <td class="px-3 py-4 text-sm text-gray-500">@item.Description</td>
-                            <td class="px-3 py-4 text-sm text-gray-500" data-currency data-amount="@(item.PriceCents / 100m)">@((item.PriceCents / 100m).ToString("C"))</td>
+                            <td class="px-3 py-4 text-sm text-gray-500">@((item.PriceCents / 100m).ToString("C"))</td>
                             <td class="px-3 py-4 text-sm text-gray-500">@item.Quantity</td>
-                            <td class="px-3 py-4 text-sm text-gray-500" data-currency data-amount="@(item.Quantity * (item.PriceCents / 100m))">@((item.Quantity * (item.PriceCents / 100m)).ToString("C"))</td>
+                            <td class="px-3 py-4 text-sm text-gray-500">@((item.Quantity * (item.PriceCents / 100m)).ToString("C"))</td>
                         </tr>
                     }
                 </tbody>
@@ -120,7 +120,7 @@
         <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:rounded-lg">
             <div class="flex justify-between items-center">
                 <h4 class="text-lg font-medium text-gray-900">Invoice Total</h4>
-                <div class="text-xl font-bold text-gray-900" data-currency data-amount="@((Model.Projects?.Sum(x => x.Quantity * (x.PriceCents / 100m)) ?? 0) + (Model.Services?.Sum(x => x.Quantity * (x.PriceCents / 100m)) ?? 0))">
+                <div class="text-xl font-bold text-gray-900">
                     @(((Model.Projects?.Sum(x => x.Quantity * (x.PriceCents / 100m)) ?? 0) + (Model.Services?.Sum(x => x.Quantity * (x.PriceCents / 100m)) ?? 0)).ToString("C"))
                 </div>
             </div>
