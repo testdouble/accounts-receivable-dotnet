@@ -31,19 +31,6 @@
 <div class="bg-white shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl">
     <div class="px-4 py-6 sm:p-8">
         <form method="post" action="@Url.Action("SaveCurrency", "Preferences")" class="max-w-md">
-
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
-                    <div class="text-sm text-red-600">
-                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-                        {
-                            <p>@error.ErrorMessage</p>
-                        }
-                    </div>
-                </div>
-            }
-
             <div class="mb-6">
                 <label for="currency" class="block text-sm font-medium leading-6 text-gray-900">Currency</label>
                 <div class="mt-2">
