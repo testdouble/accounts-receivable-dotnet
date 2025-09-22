@@ -20,4 +20,12 @@ public class InvoicePageIntegrationTests : TestBase
 
         Assert.Contains("CircleCi", content);
     }
+
+    [Fact]
+    public async Task InvoiceCreationPage_ReturnsSuccessStatusCode()
+    {
+        var response = await Client.GetAsync("/Invoice/New");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }
