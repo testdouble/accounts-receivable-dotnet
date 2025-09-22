@@ -58,3 +58,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+
+// This makes the Program class accessible in our test projects
+public partial class Program { }
