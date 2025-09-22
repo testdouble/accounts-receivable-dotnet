@@ -19,10 +19,9 @@ public class InvoiceRepository(AppDbContext context) : IInvoiceRepository
             .FirstOrDefaultAsync(i => i.Id == id);
     }
 
-    public async Task<Invoice> AddAsync(Invoice invoice)
+    public async Task AddAsync(Invoice invoice)
     {
         context.Invoices.Add(invoice);
         await context.SaveChangesAsync();
-        return invoice;
     }
 }
