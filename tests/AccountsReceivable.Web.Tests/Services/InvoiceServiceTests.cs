@@ -10,18 +10,15 @@ public class InvoiceServiceTests
 {
     private readonly Mock<IInvoiceRepository> _mockInvoiceRepository;
     private readonly Mock<IClientRepository> _mockClientRepository;
-    private readonly Mock<ICurrencyService> _mockCurrencyService;
     private readonly InvoiceService _invoiceService;
 
     public InvoiceServiceTests()
     {
         _mockInvoiceRepository = new Mock<IInvoiceRepository>();
         _mockClientRepository = new Mock<IClientRepository>();
-        _mockCurrencyService = new Mock<ICurrencyService>();
         _invoiceService = new InvoiceService(
             _mockInvoiceRepository.Object,
-            _mockClientRepository.Object,
-            _mockCurrencyService.Object);
+            _mockClientRepository.Object);
     }
 
     [Fact]
@@ -178,43 +175,6 @@ public class InvoiceServiceTests
         Assert.Equal(0, result.UnitPrice);
         Assert.Equal(1, result.Quantity);
         Assert.Equal(0, result.Subtotal);
-    }
-
-    [Fact]
-    public void CalculateInvoiceTotal_ReturnsBuggedValue()
-    {
-        var invoice = new Invoice
-        {
-            Projects = new List<LineItem>
-            {
-                new() { PriceCents = 10000, Quantity = 2 } // $100 * 2 = $200
-            },
-            Services = new List<LineItem>
-            {
-                new() { PriceCents = 5000, Quantity = 3 } // $50 * 3 = $150
-            }
-        };
-
-        var result = _invoiceService.CalculateInvoiceTotal(invoice);
-
-        Assert.Equal(1000000m, result); // Should be 350, but returns hardcoded 1000000
-    }
-
-    [Fact]
-    public async Task ConvertCurrencyAsync_CallsCurrencyService()
-    {
-        var amount = 100m;
-        var fromCurrency = "USD";
-        var toCurrency = "EUR";
-        var expectedResult = 85m;
-
-        _mockCurrencyService.Setup(s => s.ConvertAsync(amount, fromCurrency, toCurrency))
-            .ReturnsAsync(expectedResult);
-
-        var result = await _invoiceService.ConvertCurrencyAsync(amount, fromCurrency, toCurrency);
-
-        Assert.Equal(expectedResult, result);
-        _mockCurrencyService.Verify(s => s.ConvertAsync(amount, fromCurrency, toCurrency), Times.Once);
     }
 
     [Fact]

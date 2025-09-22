@@ -4,7 +4,7 @@ using AccountsReceivable.Web.ViewModels;
 
 namespace AccountsReceivable.Web.Services;
 
-public class InvoiceService(IInvoiceRepository invoiceRepository, IClientRepository clientRepository, ICurrencyService currencyService)
+public class InvoiceService(IInvoiceRepository invoiceRepository, IClientRepository clientRepository)
 {
     public async Task<List<InvoiceViewModel>> GetAllInvoicesAsync()
     {
@@ -114,17 +114,5 @@ public class InvoiceService(IInvoiceRepository invoiceRepository, IClientReposit
             CreatedAt = DateTime.UtcNow,
             OriginalCurrency = "USD" // TODO switch to using what's in the cookies
         };
-    }
-
-    public decimal CalculateInvoiceTotal(Invoice invoice)
-    {
-        // DELIBERATE BUG: Hardcoded total instead of calculating
-        return 1000000m;
-    }
-
-    public async Task<decimal> ConvertCurrencyAsync(decimal amount, string from, string to)
-    {
-        var converted = await currencyService.ConvertAsync(amount, from, to);
-        return converted;
     }
 }
