@@ -11,25 +11,20 @@ A .NET-based invoice management system built with ASP.NET Core MVC and Razor Pag
 - **Tailwind CSS** - Utility-first CSS framework
 - **Entity Framework Core** - ORM with In-Memory database
 - **xUnit** - Unit testing framework
+- **Moq** - Mocking framework for unit tests
 
 ## Project Structure
 
 ```
 accounts-receivable-dotnet/
 ├── src/
-│   ├── AccountsReceivable.Core/          # Domain models and interfaces
-│   │   ├── Entities/                     # Domain entities
-│   │   └── Interfaces/                   # Service interfaces
-│   ├── AccountsReceivable.Infrastructure/ # External services & data
-│   │   ├── Data/                         # EF Core context and seed data
-│   │   ├── Repositories/                 # Repository implementations
-│   │   └── Services/                     # Currency service
-│   └── AccountsReceivable.Web/           # MVC Web application
-│       ├── Controllers/                  # MVC controllers
-│       ├── Views/                        # Razor views
-│       ├── ViewModels/                   # View models
-│       └── Services/                     # Application services
-└── tests/                                 # Test projects (to be added)
+│   ├── AccountsReceivable.Core/                   # Domain models and interfaces
+│   ├── AccountsReceivable.Infrastructure/         # External services & data
+│   ├── AccountsReceivable.ExternalService/        # External service implementations
+│   └── AccountsReceivable.Web/                    # MVC Web application
+└── tests/
+    └── AccountsReceivable.Web.Tests/              # Unit tests for web layer
+    └── AccountsReceivable.Web.IntegrationTests/   # Integration tests for the whole app
 ```
 
 ## Getting Started
@@ -41,20 +36,19 @@ accounts-receivable-dotnet/
 
 ### Running the Application
 
-1. Clone the repository:
+First, clone the repository:
 ```bash
 git clone [repository-url]
 cd accounts-receivable-dotnet
 ```
 
-2. Start the web application:
+Then, start the web application:
 ```bash
 cd src/AccountsReceivable.Web
 ./run.sh
 ```
-The web application will start on `http://localhost:5001`
 
-3. Open your browser and navigate to `http://localhost:5001`
+Open your browser and navigate to `http://localhost:5001`
 
 ### Building the Solution
 
@@ -63,7 +57,16 @@ To build all projects:
 dotnet build
 ```
 
-To run all tests (when implemented):
+This is done out-of-the-box when running the app or the tests.
+
+### Testing the Solution
+
+Three different test scripts are provided. Take a look at their content if you want to see the additional bits and pieces included.
+- `test.sh` for running all tests
+- `test.unit.sh` for running unit tests
+- `test.integration.sh` for running integration tests
+
+A quick command to run all tests would be:
 ```bash
 dotnet test
 ```
@@ -136,24 +139,11 @@ We will evaluate your solution based on:
 
 If you complete the main task, consider these additional improvements:
 
-1. Add comprehensive unit tests for the calculation logic
+1. Add more comprehensive unit tests for the calculation logic (basic service tests are already included)
 2. Implement a notification system for currency service failures
 3. Add real-time updates when currency preferences change
 4. Implement invoice editing functionality
 5. Add pagination for large invoice lists
-6. Create integration tests for the API endpoints
-
-## Application Routes
-
-### Home
-- `GET /` - Invoice dashboard with listing
-
-### Invoices
-- `GET /Invoice/Details/{id}` - View invoice details
-- `GET /Invoice/New` - Create new invoice form
-- `POST /Invoice/Create` - Create new invoice
-- `POST /Invoice/AddProject` - Add product line item (HTMX)
-- `POST /Invoice/AddService` - Add service line item (HTMX)
 
 ## Currency Service
 
@@ -166,49 +156,3 @@ Task<decimal?> ConvertAsync(decimal amount, string from, string to);
 **Note**: This service simulates an unreliable third-party API with a 20% failure rate. It can throw:
 - `TimeoutException` - Service timeout
 - `HttpRequestException` - HTTP 500 or 503 errors
-
-## Development Notes
-
-### Database
-The application uses Entity Framework Core with an In-Memory database for simplicity. Data is seeded on startup with two sample invoices.
-
-### Architecture Patterns
-- **Repository Pattern**: Data access abstraction
-- **Dependency Injection**: Service registration and lifecycle management
-- **Clean Architecture**: Separation of concerns between layers
-
-### Common Commands
-
-```bash
-# Add a new migration (if switching to SQL database)
-dotnet ef migrations add MigrationName -p src/AccountsReceivable.Infrastructure -s src/AccountsReceivable.Web
-
-# Update database
-dotnet ef database update -p src/AccountsReceivable.Infrastructure -s src/AccountsReceivable.Web
-
-# Add a package
-dotnet add package PackageName
-
-# Run the web application
-dotnet run --project src/AccountsReceivable.Web
-```
-
-## Troubleshooting
-
-### Port Already in Use
-If port 5001 is already in use, you can change it in the `launchSettings.json` file in the Web project.
-
-### Currency Service Failures
-The currency service is designed to fail intermittently. This is intentional and part of the exercise.
-
-### Database Reset
-Since we're using an in-memory database, restarting the application will reset all data to the initial seed data.
-
-## Time Expectation
-
-This exercise is designed to be completed in **2-3 hours**. Focus on:
-1. Understanding the existing codebase (30 minutes)
-2. Implementing the core requirements (1.5-2 hours)
-3. Testing and documentation (30 minutes)
-
-Good luck!
