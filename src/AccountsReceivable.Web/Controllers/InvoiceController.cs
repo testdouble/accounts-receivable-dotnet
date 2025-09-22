@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using AccountsReceivable.Web.Services;
-using AccountsReceivable.Core.Entities;
 using AccountsReceivable.Web.ViewModels;
 
 namespace AccountsReceivable.Web.Controllers;
@@ -15,32 +14,7 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
             return NotFound();
         }
 
-        var viewModel = new InvoiceViewModel
-        {
-            Id = invoice.Id,
-            Client = invoice.Client,
-            Attention = invoice.Attention,
-            DueDate = invoice.DueDate,
-            Notes = invoice.Notes,
-            Projects = invoice.Projects.Select(p => new LineItemViewModel
-            {
-                Name = p.Name,
-                Description = p.Description,
-                UnitPrice = p.PriceCents / 100m,
-                Quantity = p.Quantity,
-                Subtotal = p.Quantity * (p.PriceCents / 100m)
-            }).ToList(),
-            Services = invoice.Services.Select(s => new LineItemViewModel
-            {
-                Name = s.Name,
-                Description = s.Description,
-                UnitPrice = s.PriceCents / 100m,
-                Quantity = s.Quantity,
-                Subtotal = s.Quantity * (s.PriceCents / 100m)
-            }).ToList()
-        };
-
-        return View(viewModel);
+        return View(invoice);
     }
 
     public async Task<IActionResult> New()
@@ -48,16 +22,7 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
         var clients = await invoiceService.GetClientsAsync();
         var viewModel = new InvoiceCreationViewModel
         {
-            Invoice = new InvoiceViewModel
-        {
-            Id = Guid.NewGuid(),
-            Client = string.Empty,
-            Attention = string.Empty,
-            DueDate = DateTime.Today,
-            Notes = string.Empty,
-            Projects = [],
-            Services = []
-        },
+            Invoice = invoiceService.EmptyInvoiceViewModel(),
             Clients = clients.Select(client => new DropdownItem
             {
                 Key = client.Name,
@@ -72,35 +37,8 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
     [HttpPost]
     public async Task<IActionResult> Create(InvoiceViewModel submittedInvoice)
     {
-        var invoice = new Invoice
-        {
-            Id = Guid.NewGuid(),
-            Client = submittedInvoice.Client,
-            Attention = submittedInvoice.Attention,
-            DueDate = submittedInvoice.DueDate,
-            Notes = submittedInvoice.Notes,
-            Projects = submittedInvoice.Projects.Select(project => new LineItem
-            {
-                Name = project.Name,
-                Description = project.Description,
-                DiscountPercent = null,
-                PriceCents = decimal.ToInt32(project.UnitPrice),
-                Quantity = project.Quantity
-            }).ToList(),
-            Services = submittedInvoice.Services.Select(service => new LineItem
-            {
-                Name = service.Name,
-                Description = service.Description,
-                DiscountPercent = null,
-                PriceCents = decimal.ToInt32(service.UnitPrice),
-                Quantity = service.Quantity
-            }).ToList(),
-            CreatedAt = DateTime.UtcNow,
-            OriginalCurrency = "USD" // TODO switch to using what's in the cookies
-        };
-
-        await invoiceService.CreateInvoiceAsync(invoice);
-        return RedirectToAction("Details", new { id = invoice.Id });
+        await invoiceService.CreateInvoiceAsync(submittedInvoice);
+        return RedirectToAction("Details", new { id = submittedInvoice.Id });
     }
 
     [HttpPost]
@@ -108,14 +46,7 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
     {
         var projects = currentForm.Projects;
 
-        projects.Add(new LineItemViewModel
-        {
-            Name = string.Empty,
-            Description = string.Empty,
-            UnitPrice = 0,
-            Quantity = 1,
-            Subtotal = 0
-        });
+        projects.Add(invoiceService.EmptyLineItemViewModel());
 
         return PartialView("_NewProjects", projects);
     }
@@ -125,14 +56,7 @@ public class InvoiceController(InvoiceService invoiceService) : Controller
     {
         var services = currentForm.Services;
 
-        services.Add(new LineItemViewModel
-        {
-            Name = string.Empty,
-            Description = string.Empty,
-            UnitPrice = 0,
-            Quantity = 1,
-            Subtotal = 0
-        });
+        services.Add(invoiceService.EmptyLineItemViewModel());
 
         return PartialView("_NewServices", services);
     }

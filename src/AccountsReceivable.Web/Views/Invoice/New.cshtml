@@ -10,7 +10,7 @@
     <div class="px-4 py-6 sm:p-8">
         <form method="post" action="@Url.Action("Create", "Invoice")"
               class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
-
+            <input type="hidden" name="Id" value="@Model.Invoice.Id" />
             <div class="sm:col-span-3">
                 <label for="client" class="block text-sm font-medium leading-6 text-gray-900">Client</label>
                 <div class="mt-2">
