@@ -73,12 +73,23 @@ dotnet test
 
 ## Currency Service
 
-The `ICurrencyService` interface provides two methods:
+The [CurrencyService](./src/External.CurrencyExchange/README.md) lives in the `External.CurrencyExchange` project. We'll treat it as if it was coming from an external Nuget package.
+
+It provides two public methods:
+
 ```csharp
 Task<decimal?> GetExchangeRateAsync(string from, string to);
 Task<decimal?> ConvertAsync(decimal amount, string from, string to);
 ```
 
-**Note**: This service simulates an unreliable third-party API with a 20% failure rate. It can throw:
-- `TimeoutException` - Service timeout
-- `HttpRequestException` - HTTP 500 or 503 errors
+We can use it like so:
+
+```csharp
+// Get the rate to convert from one currency to another. Note this expects cents not dollars
+await currencyService.GetExchangeRateAsync("USD", "JPY");
+// 110.0
+
+// Convert a specific amount from cents to yen.
+await currencyService.ConvertAsync(100, "USD", "JPY");
+// 11000.0
+```

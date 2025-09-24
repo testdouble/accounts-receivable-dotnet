@@ -1,8 +1,7 @@
-using AccountsReceivable.Core.Interfaces;
 
 namespace External.CurrencyExchange.Services;
 
-public class UnreliableCurrencyService : ICurrencyService
+public class CurrencyService
 {
     private readonly Random _random = new();
     private readonly Dictionary<string, Dictionary<string, decimal>> _exchangeRates = new()
