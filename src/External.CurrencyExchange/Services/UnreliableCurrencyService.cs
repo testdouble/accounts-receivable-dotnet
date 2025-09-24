@@ -1,6 +1,6 @@
 using AccountsReceivable.Core.Interfaces;
 
-namespace AccountsReceivable.ExternalService.Services;
+namespace External.CurrencyExchange.Services;
 
 public class UnreliableCurrencyService : ICurrencyService
 {

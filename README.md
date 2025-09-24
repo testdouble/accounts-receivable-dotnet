@@ -20,7 +20,7 @@ accounts-receivable-dotnet/
 ├── src/
 │   ├── AccountsReceivable.Core/                   # Domain models and interfaces
 │   ├── AccountsReceivable.Infrastructure/         # External services & data
-│   ├── AccountsReceivable.ExternalService/        # External service implementations
+│   ├── External.CurrencyExchange/        # External service implementations
 │   └── AccountsReceivable.Web/                    # MVC Web application
 └── tests/
     └── AccountsReceivable.Web.Tests/              # Unit tests for web layer

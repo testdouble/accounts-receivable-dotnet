@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AccountsReceivable.Infrastr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AccountsReceivable.Web", "src\AccountsReceivable.Web\AccountsReceivable.Web.csproj", "{8569DB57-AFCD-4FB2-A7AB-6B2CB58D4F3D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AccountsReceivable.ExternalService", "src\AccountsReceivable.ExternalService\AccountsReceivable.ExternalService.csproj", "{079F8615-83E7-4CFD-A556-F4502B3243A0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "External.CurrencyExchange", "src\External.CurrencyExchange\External.CurrencyExchange.csproj", "{079F8615-83E7-4CFD-A556-F4502B3243A0}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
