@@ -22,7 +22,6 @@ builder.Services.AddScoped<IClientRepository, ClientRepository>();
 
 // Register services
 builder.Services.AddScoped<ICurrencyService, UnreliableCurrencyService>();
-builder.Services.AddScoped<PreferencesService>();
 builder.Services.AddScoped<InvoiceService>();
 
 var app = builder.Build();
