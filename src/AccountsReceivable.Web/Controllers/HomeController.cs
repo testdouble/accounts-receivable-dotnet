@@ -3,7 +3,7 @@ using AccountsReceivable.Web.Services;
 
 namespace AccountsReceivable.Web.Controllers;
 
-public class HomeController(InvoiceService invoiceService) : Controller
+public class HomeController(IInvoiceService invoiceService) : Controller
 {
     public async Task<IActionResult> Index()
     {

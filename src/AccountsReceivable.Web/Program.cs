@@ -20,7 +20,7 @@ builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
 
 // Register services
-builder.Services.AddScoped<InvoiceService>();
+builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 
 var app = builder.Build();
 

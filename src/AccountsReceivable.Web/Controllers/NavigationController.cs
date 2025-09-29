@@ -4,7 +4,7 @@ using AccountsReceivable.Web.ViewModels;
 
 namespace AccountsReceivable.Web.Controllers;
 
-public class NavigationController(InvoiceService invoiceService) : Controller
+public class NavigationController(IInvoiceService invoiceService) : Controller
 {
     public async Task<IActionResult> InvoiceList()
     {

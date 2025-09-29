@@ -1,10 +1,10 @@
 using AccountsReceivable.Core.Entities;
 using AccountsReceivable.Core.Interfaces;
-using AccountsReceivable.Web.ViewModels;
 
 namespace AccountsReceivable.Web.Services;
 
-public class InvoiceService(IInvoiceRepository invoiceRepository, IClientRepository clientRepository)
+
+public class InvoiceService(IInvoiceRepository invoiceRepository, IClientRepository clientRepository) : IInvoiceService
 {
     public Task<List<Invoice>> GetAllInvoicesAsync()
     {

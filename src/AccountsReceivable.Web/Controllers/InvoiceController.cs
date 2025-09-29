@@ -5,7 +5,7 @@ using AccountsReceivable.Core.Entities;
 
 namespace AccountsReceivable.Web.Controllers;
 
-public class InvoiceController(InvoiceService invoiceService) : Controller
+public class InvoiceController(IInvoiceService invoiceService) : Controller
 {
     public async Task<IActionResult> Details(Guid id)
     {
