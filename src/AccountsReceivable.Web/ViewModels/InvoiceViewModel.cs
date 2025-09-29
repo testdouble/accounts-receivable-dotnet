@@ -8,11 +8,11 @@ public class InvoiceViewModel
     public required string Attention { get; set; }
     public required DateTime DueDate { get; set; }
     public required string Notes { get; set; }
+    public decimal InvoiceTotal { get; set; }
 
     public required List<LineItemViewModel> Projects { get; set; } = [];
     public required List<LineItemViewModel> Services { get; set; } = [];
 
-    public decimal InvoiceTotal => 1_000_000m;
     public string InvoiceIdDisplay => Id.ToString();
     public string DueDateDisplay => DueDate.ToString("MMMM dd, yyyy");
     public string NotesDisplay => string.IsNullOrWhiteSpace(Notes) ? "No notes" : Notes;

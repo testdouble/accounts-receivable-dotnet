@@ -24,10 +24,11 @@ public static class SeedData
                 Notes = "Send monthly invoices.",
                 CreatedAt = DateTime.Parse("2025-01-01"),
                 OriginalCurrency = "USD",
-                Projects = [
+                LineItems = [
                     new()
                     {
-                        Name = "Anti-virus Software	",
+                        Name = "Anti-virus Software",
+                        Type = LineItemType.Project,
                         Description = "Subscription service for virus software.	",
                         DiscountPercent = 40,
                         PriceCents = 200_00,
@@ -36,16 +37,16 @@ public static class SeedData
                     new()
                     {
                         Name = "AWS",
+                        Type = LineItemType.Project,
                         Description = "Monthly server costs.",
                         DiscountPercent = null,
                         PriceCents = 3800_00,
                         Quantity = 1
-                    }
-                ],
-                Services = [
+                    },
                     new()
                     {
                         Name = "Software Development",
+                        Type = LineItemType.Service,
                         Description = "Refactor of addresses module.",
                         DiscountPercent = null,
                         PriceCents = 150_00,
@@ -54,6 +55,7 @@ public static class SeedData
                     new()
                     {
                         Name = "Software Development",
+                        Type = LineItemType.Service,
                         Description = "Extract micro-service.",
                         DiscountPercent = null,
                         PriceCents = 150_00,
@@ -62,12 +64,13 @@ public static class SeedData
                     new()
                     {
                         Name = "Software Development",
+                        Type = LineItemType.Service,
                         Description = "Deploy new staging environment.",
                         DiscountPercent = null,
                         PriceCents = 150_00,
                         Quantity = 9
                     }
-                ]
+                ],
             },
             new()
             {
@@ -78,10 +81,11 @@ public static class SeedData
                 Notes = "Send weekly invoices.",
                 CreatedAt = DateTime.Parse("2025-01-05"),
                 OriginalCurrency = "CAD",
-                Projects = [
+                LineItems = [
                     new()
                     {
                         Name = "Video Software",
+                        Type = LineItemType.Project,
                         Description = "Subscription service for video software.",
                         DiscountPercent = null,
                         PriceCents = 140_00,
@@ -90,16 +94,16 @@ public static class SeedData
                     new()
                     {
                         Name = "Heroku",
+                        Type = LineItemType.Project,
                         Description = "Monthly server costs.",
                         DiscountPercent = 50,
                         PriceCents = 280_00,
                         Quantity = 1
-                    }
-                ],
-                Services = [
+                    },
                     new()
                     {
                         Name = "Software Development",
+                        Type = LineItemType.Service,
                         Description = "Refactor of node modules.",
                         DiscountPercent = null,
                         PriceCents = 150_00,
@@ -108,6 +112,7 @@ public static class SeedData
                     new()
                     {
                         Name = "Software Development",
+                        Type = LineItemType.Service,
                         Description = "Extract service layer.",
                         DiscountPercent = 20,
                         PriceCents = 150_00,
@@ -116,12 +121,13 @@ public static class SeedData
                     new()
                     {
                         Name = "Software Development",
+                        Type = LineItemType.Service,
                         Description = "Deploy product environments.",
                         DiscountPercent = 20,
                         PriceCents = 150_00,
                         Quantity = 9
                     }
-                ]
+                ],
             }
         ];
     }

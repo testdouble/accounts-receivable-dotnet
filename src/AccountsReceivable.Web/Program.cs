@@ -3,7 +3,6 @@ using AccountsReceivable.Core.Interfaces;
 using AccountsReceivable.Infrastructure.Data;
 using AccountsReceivable.Infrastructure.Repositories;
 using AccountsReceivable.Web.Services;
-using External.CurrencyExchange.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

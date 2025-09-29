@@ -18,21 +18,14 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Invoice>(entity =>
         {
             entity.HasKey(e => e.Id);
-            entity.OwnsMany(e => e.Projects, p =>
+            entity.OwnsMany(e => e.LineItems, p =>
             {
                 p.Property(li => li.Name);
+                p.Property(li => li.Type);
                 p.Property(li => li.Description);
                 p.Property(li => li.DiscountPercent);
                 p.Property(li => li.PriceCents);
                 p.Property(li => li.Quantity);
-            });
-            entity.OwnsMany(e => e.Services, s =>
-            {
-                s.Property(li => li.Name);
-                s.Property(li => li.Description);
-                s.Property(li => li.DiscountPercent);
-                s.Property(li => li.PriceCents);
-                s.Property(li => li.Quantity);
             });
         });
 

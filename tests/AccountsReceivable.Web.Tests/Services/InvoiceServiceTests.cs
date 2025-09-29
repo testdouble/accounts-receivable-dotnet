@@ -1,7 +1,6 @@
 using AccountsReceivable.Core.Entities;
 using AccountsReceivable.Core.Interfaces;
 using AccountsReceivable.Web.Services;
-using AccountsReceivable.Web.ViewModels;
 using Moq;
 
 namespace AccountsReceivable.Web.Tests.Services;
@@ -24,8 +23,7 @@ public class InvoiceServiceTests
     [Fact]
     public async Task GetAllInvoicesAsync_ReturnsEmptyList_WhenNoInvoicesExist()
     {
-        _mockInvoiceRepository.Setup(r => r.GetAllAsync())
-            .ReturnsAsync(new List<Invoice>());
+        _mockInvoiceRepository.Setup(r => r.GetAllAsync()).ReturnsAsync([]);
 
         var result = await _invoiceService.GetAllInvoicesAsync();
 
@@ -35,10 +33,9 @@ public class InvoiceServiceTests
     }
 
     [Fact]
-    public async Task GetAllInvoicesAsync_ReturnsInvoiceViewModels_WhenInvoicesExist()
+    public async Task GetAllInvoicesAsync_ReturnsInvoices_WhenInvoicesExist()
     {
-        var invoices = new List<Invoice>
-        {
+        List<Invoice> invoices = [
             new()
             {
                 Id = Guid.NewGuid(),
@@ -46,10 +43,9 @@ public class InvoiceServiceTests
                 Attention = "John Doe",
                 DueDate = DateTime.Today.AddDays(30),
                 Notes = "Test notes",
-                Projects = new List<LineItem>(),
-                Services = new List<LineItem>()
+                LineItems = []
             }
-        };
+        ];
 
         _mockInvoiceRepository.Setup(r => r.GetAllAsync())
             .ReturnsAsync(invoices);
@@ -77,7 +73,7 @@ public class InvoiceServiceTests
     }
 
     [Fact]
-    public async Task GetInvoiceByIdAsync_ReturnsInvoiceViewModel_WhenInvoiceExists()
+    public async Task GetInvoiceByIdAsync_ReturnsInvoice_WhenInvoiceExists()
     {
         var invoiceId = Guid.NewGuid();
         var invoice = new Invoice
@@ -87,8 +83,7 @@ public class InvoiceServiceTests
             Attention = "John Doe",
             DueDate = DateTime.Today.AddDays(30),
             Notes = "Test notes",
-            Projects = new List<LineItem>(),
-            Services = new List<LineItem>()
+            LineItems = []
         };
         _mockInvoiceRepository.Setup(r => r.GetByIdAsync(invoiceId)).ReturnsAsync(invoice);
 
@@ -104,21 +99,20 @@ public class InvoiceServiceTests
     [Fact]
     public async Task CreateInvoiceAsync_CallsRepositoryAddAsync()
     {
-        var viewModel = new InvoiceViewModel
+        var invoice = new Invoice
         {
             Id = Guid.NewGuid(),
             Client = "Test Client",
             Attention = "John Doe",
             DueDate = DateTime.Today.AddDays(30),
             Notes = "Test notes",
-            Projects = new List<LineItemViewModel>(),
-            Services = new List<LineItemViewModel>()
+            LineItems = []
         };
 
         _mockInvoiceRepository.Setup(r => r.AddAsync(It.IsAny<Invoice>()))
             .Returns(Task.CompletedTask);
 
-        await _invoiceService.CreateInvoiceAsync(viewModel);
+        await _invoiceService.CreateInvoiceAsync(invoice);
 
         _mockInvoiceRepository.Verify(r => r.AddAsync(It.Is<Invoice>(i =>
             i.Client == "Test Client" &&
@@ -145,74 +139,5 @@ public class InvoiceServiceTests
         Assert.Equal("Client 1", result[0].Name);
         Assert.Equal("Client 2", result[1].Name);
         _mockClientRepository.Verify(r => r.GetAllAsync(), Times.Once);
-    }
-
-    [Fact]
-    public void EmptyInvoiceViewModel_ReturnsValidEmptyViewModel()
-    {
-        var result = _invoiceService.EmptyInvoiceViewModel();
-
-        Assert.NotNull(result);
-        Assert.NotEqual(Guid.Empty, result.Id);
-        Assert.Equal(string.Empty, result.Client);
-        Assert.Equal(string.Empty, result.Attention);
-        Assert.Equal(DateTime.Today, result.DueDate);
-        Assert.Equal(string.Empty, result.Notes);
-        Assert.NotNull(result.Projects);
-        Assert.Empty(result.Projects);
-        Assert.NotNull(result.Services);
-        Assert.Empty(result.Services);
-    }
-
-    [Fact]
-    public void EmptyLineItemViewModel_ReturnsValidEmptyLineItem()
-    {
-        var result = _invoiceService.EmptyLineItemViewModel();
-
-        Assert.NotNull(result);
-        Assert.Equal(string.Empty, result.Name);
-        Assert.Equal(string.Empty, result.Description);
-        Assert.Equal(0, result.UnitPrice);
-        Assert.Equal(1, result.Quantity);
-        Assert.Equal(0, result.Subtotal);
-    }
-
-    [Fact]
-    public async Task CreateInvoiceAsync_ConvertsLineItemPricesCorrectly()
-    {
-        var viewModel = new InvoiceViewModel
-        {
-            Id = Guid.NewGuid(),
-            Client = "Test Client",
-            Attention = "John Doe",
-            DueDate = DateTime.Today.AddDays(30),
-            Notes = "Test notes",
-            Projects = new List<LineItemViewModel>
-            {
-                new()
-                {
-                    Name = "Project 1",
-                    Description = "Test project",
-                    UnitPrice = 100.50m, // Should convert to 10050 cents
-                    Quantity = 2,
-                    Subtotal = 201m
-                }
-            },
-            Services = new List<LineItemViewModel>()
-        };
-
-        Invoice capturedInvoice = null!;
-        _mockInvoiceRepository.Setup(r => r.AddAsync(It.IsAny<Invoice>()))
-            .Callback<Invoice>(invoice => capturedInvoice = invoice)
-            .Returns(Task.CompletedTask);
-
-        await _invoiceService.CreateInvoiceAsync(viewModel);
-
-        Assert.NotNull(capturedInvoice);
-        Assert.Single(capturedInvoice.Projects);
-        Assert.Equal("Project 1", capturedInvoice.Projects[0].Name);
-        Assert.Equal("Test project", capturedInvoice.Projects[0].Description);
-        Assert.Equal(100, capturedInvoice.Projects[0].PriceCents); // Note: This reveals a conversion bug - should be 10050
-        Assert.Equal(2, capturedInvoice.Projects[0].Quantity);
     }
 }
