@@ -1,4 +1,5 @@
-@model AccountsReceivable.Web.ViewModels.InvoiceCreationViewModel
+@using AccountsReceivable.Core.Entities
+@model IEnumerable<Client>
 @{
     ViewData["Title"] = "New Invoice";
     Layout = "_Layout";
@@ -10,7 +11,7 @@
     <div class="px-4 py-6 sm:p-8">
         <form method="post" action="@Url.Action("Create", "Invoice")"
               class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
-            <input type="hidden" name="Id" value="@Model.Invoice.Id" />
+            <input type="hidden" name="Id" value="@Guid.NewGuid()" />
             <div class="sm:col-span-3">
                 <label for="client" class="block text-sm font-medium leading-6 text-gray-900">Client</label>
                 <div class="mt-2">
@@ -19,9 +20,9 @@
                             required
                             class="block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                         <option value="">Select a client...</option>
-                        @foreach (var client in Model.Clients)
+                        @foreach (var client in Model)
                         {
-                            <option value="@client.Key" @(client.Selected ? "selected" : "")>@client.Name</option>
+                            <option value="@client.Name">@client.Name</option>
                         }
                     </select>
                 </div>
@@ -33,7 +34,7 @@
                     <input type="text"
                            id="attention"
                            name="Attention"
-                           value="@Model.Invoice.Attention"
+                           value=""
                            required
                            class="block w-full rounded-md border-0 py-1.5  px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                 </div>
@@ -45,7 +46,7 @@
                     <input type="date"
                            id="due-date"
                            name="DueDate"
-                           value="@Model.Invoice.DueDate.ToString("yyyy-MM-dd")"
+                           value="@DateTime.Today.ToString("yyyy-MM-dd")"
                            required
                            class="block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                 </div>
@@ -58,12 +59,11 @@
                               name="Notes"
                               rows="3"
                               required
-                              class="block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">@Model.Invoice.Notes</textarea>
+                              class="block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"></textarea>
                 </div>
             </div>
 
-            @(await Html.PartialAsync("_NewProjects", Model.Invoice.Projects))
-            @(await Html.PartialAsync("_NewServices", Model.Invoice.Projects))
+            @(await Html.PartialAsync("_NewLineItems", new Invoice()))
             
             <!-- Form Actions -->
             <div class="col-span-full flex items-center justify-end gap-x-6 pt-6 border-t border-gray-900/10">

@@ -1,12 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
 using AccountsReceivable.Web.Services;
-using AccountsReceivable.Web.ViewModels;
 using AccountsReceivable.Core.Entities;
 
 namespace AccountsReceivable.Web.Controllers;
 
 public class InvoiceController(IInvoiceService invoiceService) : Controller
 {
+    public record DetailsPageContent(
+        Invoice Invoice,
+        Dictionary<LineItemType, List<LineItem>> LineItemsByType,
+        int TotalCents
+    );
+
     public async Task<IActionResult> Details(Guid id)
     {
         var invoice = await invoiceService.GetInvoiceByIdAsync(id);
@@ -15,161 +20,64 @@ public class InvoiceController(IInvoiceService invoiceService) : Controller
             return NotFound();
         }
 
-        var viewModel = InvoiceToViewModel(invoice);
+        var lineItemsByType = invoice.LineItems
+            .Where(lineItem => lineItem.PriceCents != 0m)
+            .GroupBy(lineItem => lineItem.Type)
+            .ToDictionary(group => group.Key, group => group.ToList());
 
-        return View(viewModel);
+        var totalCents = invoice.LineItems.Sum(lineItem =>
+        {
+            var priceCents = lineItem.PriceOverrideCents ?? lineItem.PriceCents;
+            return priceCents * lineItem.Quantity;
+        });
+
+        var content = new DetailsPageContent(invoice, lineItemsByType, totalCents);
+
+        return View(content);
     }
 
     public async Task<IActionResult> New()
     {
         var clients = await invoiceService.GetClientsAsync();
-        var viewModel = new InvoiceCreationViewModel
-        {
-            Invoice = EmptyInvoiceViewModel(),
-            Clients = clients.Select(client => new DropdownItem
-            {
-                Key = client.Name,
-                Name = client.Name,
-                Selected = false
-            }).ToList()
-        };
-
-        return View(viewModel);
+        return View(clients);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(InvoiceViewModel submittedViewModel)
+    public async Task<IActionResult> Create(Invoice invoice)
     {
-        var invoice = ViewModelToInvoice(submittedViewModel);
-
         await invoiceService.CreateInvoiceAsync(invoice);
-        return RedirectToAction("Details", new { id = submittedViewModel.Id });
+        return RedirectToAction("Details", new { id = invoice.Id });
     }
 
     [HttpPost]
-    public IActionResult AddProject(InvoiceViewModel currentForm)
+    public IActionResult AddProject(Invoice invoice)
     {
-        var projects = currentForm.Projects;
+        invoice.LineItems.Add(new LineItem() { Type = LineItemType.Project });
 
-        projects.Add(EmptyLineItemViewModel());
-
-        return PartialView("_NewProjects", projects);
+        return PartialView("_NewLineItems", invoice);
     }
 
     [HttpPost]
-    public IActionResult AddService(InvoiceViewModel currentForm)
+    public IActionResult AddService(Invoice invoice)
     {
-        var services = currentForm.Services;
+        invoice.LineItems.Add(new LineItem() { Type = LineItemType.Service });
 
-        services.Add(EmptyLineItemViewModel());
-
-        return PartialView("_NewServices", services);
+        return PartialView("_NewLineItems", invoice);
     }
 
-
-    public InvoiceViewModel EmptyInvoiceViewModel()
+    [HttpPost]
+    public IActionResult RemoveProject(Invoice invoice, int index)
     {
-        return new()
-        {
-            Id = Guid.NewGuid(),
-            Client = string.Empty,
-            Attention = string.Empty,
-            DueDate = DateTime.Today,
-            Notes = string.Empty,
-            InvoiceTotal = 0m,
-            Projects = [],
-            Services = []
-        };
+        invoice.LineItems.RemoveAt(index);
+
+        return PartialView("_NewLineItems", invoice);
     }
 
-    public LineItemViewModel EmptyLineItemViewModel()
+    [HttpPost]
+    public IActionResult RemoveService(Invoice invoice, int index)
     {
-        return new()
-        {
-            Name = string.Empty,
-            Description = string.Empty,
-            UnitPrice = 0,
-            Quantity = 1,
-            Subtotal = 0
-        };
-    }
+        invoice.LineItems.RemoveAt(index);
 
-    private InvoiceViewModel InvoiceToViewModel(Invoice invoice)
-    {
-
-        var projects = invoice
-            .LineItems
-            .Where(lineItem => lineItem is { Type: LineItemType.Project, PriceCents: not 0 })
-            .Select(LineItemToViewModel)
-            .ToList();
-
-        var services = invoice
-            .LineItems
-            .Where(lineItem => lineItem is { Type: LineItemType.Service, PriceCents: not 0 })
-            .Select(LineItemToViewModel)
-            .ToList();
-
-        var invoiceTotal = invoice.LineItems.Sum(lineItem =>
-        {
-            var priceCents = lineItem.PriceOverrideCents ?? lineItem.PriceCents;
-            var totalCents = priceCents * lineItem.Quantity;
-            return totalCents / 100m;
-        });
-
-        return new()
-        {
-            Id = invoice.Id,
-            Client = invoice.Client,
-            Attention = invoice.Attention,
-            DueDate = invoice.DueDate,
-            Notes = invoice.Notes,
-            InvoiceTotal = invoiceTotal,
-            Projects = projects,
-            Services = services
-        };
-    }
-
-    private LineItemViewModel LineItemToViewModel(LineItem lineItem)
-    {
-        var priceCents = lineItem.PriceOverrideCents ?? lineItem.PriceCents;
-        return new()
-        {
-            Name = lineItem.Name,
-            Description = lineItem.Description,
-            UnitPrice = priceCents / 100m,
-            Quantity = lineItem.Quantity,
-            Subtotal = lineItem.Quantity * (priceCents / 100m)
-        };
-    }
-
-    private Invoice ViewModelToInvoice(InvoiceViewModel viewModel)
-    {
-        var projectLineItems = viewModel.Projects.Select(project => ViewModelToLineItem(project, LineItemType.Project));
-        var serviceLineItems = viewModel.Services.Select(service => ViewModelToLineItem(service, LineItemType.Service));
-
-        return new()
-        {
-            Id = viewModel.Id,
-            Client = viewModel.Client,
-            Attention = viewModel.Attention,
-            DueDate = viewModel.DueDate,
-            Notes = viewModel.Notes,
-            LineItems = projectLineItems.Concat(serviceLineItems).ToList(),
-            CreatedAt = DateTime.UtcNow,
-            OriginalCurrency = "USD"
-        };
-    }
-    
-    private LineItem ViewModelToLineItem(LineItemViewModel viewModel, LineItemType type)
-    {
-        return new LineItem
-        {
-            Name = viewModel.Name,
-            Type = type,
-            Description = viewModel.Description,
-            DiscountPercent = null,
-            PriceCents = decimal.ToInt32(viewModel.UnitPrice),
-            Quantity = viewModel.Quantity
-        };
+        return PartialView("_NewLineItems", invoice);
     }
 }
