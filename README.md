@@ -17,14 +17,12 @@ A .NET-based invoice management system built with ASP.NET Core MVC and Razor Pag
 
 ```
 accounts-receivable-dotnet/
-├── src/
-│   ├── AccountsReceivable.Core/                   # Domain models and interfaces
-│   ├── AccountsReceivable.Infrastructure/         # External services & data
-│   ├── External.CurrencyExchange/        # External service implementations
-│   └── AccountsReceivable.Web/                    # MVC Web application
-└── tests/
-    └── AccountsReceivable.Web.Tests/              # Unit tests for web layer
-    └── AccountsReceivable.Web.IntegrationTests/   # Integration tests for the whole app
+├── AccountsReceivable.Core/                   # Domain models and interfaces
+├── AccountsReceivable.Infrastructure/         # External services & data
+├── AccountsReceivable.Web/                    # Web application
+├── AccountsReceivable.Web.Tests/              # Unit tests for web layer
+├── AccountsReceivable.Web.IntegrationTests/   # Integration tests for the whole app
+└── External.CurrencyExchange/                 # External service
 ```
 
 ## Getting Started
@@ -44,8 +42,7 @@ cd accounts-receivable-dotnet
 
 Then, start the web application:
 ```bash
-cd src/AccountsReceivable.Web
-./run.sh
+dotnet run --project AccountsReceivable.Web
 ```
 
 Open your browser and navigate to `http://localhost:5001`
@@ -61,19 +58,24 @@ This is done out-of-the-box when running the app or the tests.
 
 ### Testing the Solution
 
-Three different test scripts are provided. Take a look at their content if you want to see the additional bits and pieces included.
-- `test.sh` for running all tests
-- `test.unit.sh` for running unit tests
-- `test.integration.sh` for running integration tests
-
-A quick command to run all tests would be:
+To run all tests:
 ```bash
 dotnet test
 ```
 
+To run only unit tests:
+```bash
+dotnet test AccountsReceivable.Web.Tests
+```
+
+To run only integration tests:
+```bash
+dotnet test AccountsReceivable.Web.IntegrationTests
+```
+
 ## Currency Service
 
-The [CurrencyService](./src/External.CurrencyExchange/README.md) lives in the `External.CurrencyExchange` project. We'll treat it as if it was coming from an external Nuget package.
+The [CurrencyService](./External.CurrencyExchange/README.md) lives in the `External.CurrencyExchange` project. We'll treat it as if it was coming from an external Nuget package.
 
 It provides two public methods:
 

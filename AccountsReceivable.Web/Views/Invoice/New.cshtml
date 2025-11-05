@@ -1,0 +1,78 @@
+@using AccountsReceivable.Core.Entities
+@model IEnumerable<AccountsReceivable.Core.Entities.Client>
+@{
+    ViewData["Title"] = "New Invoice";
+    Layout = "_Layout";
+}
+
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Create New Invoice</h1>
+
+<div class="bg-white shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl">
+    <div class="px-4 py-6 sm:p-8">
+        <form method="post" action="@Url.Action("Create", "Invoice")"
+              class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
+            <input type="hidden" name="Id" value="@Guid.NewGuid()" />
+            <div class="sm:col-span-3">
+                <label for="client" class="block text-sm font-medium leading-6 text-gray-900">Client</label>
+                <div class="mt-2">
+                    <select id="client"
+                            name="Client"
+                            required
+                            class="block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                        <option value="">Select a client...</option>
+                        @foreach (var client in Model)
+                        {
+                            <option value="@client.Name">@client.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="sm:col-span-3">
+                <label for="attention" class="block text-sm font-medium leading-6 text-gray-900">Attention To</label>
+                <div class="mt-2">
+                    <input type="text"
+                           id="attention"
+                           name="Attention"
+                           value=""
+                           required
+                           class="block w-full rounded-md border-0 py-1.5  px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                </div>
+            </div>
+
+            <div class="sm:col-span-3">
+                <label for="due-date" class="block text-sm font-medium leading-6 text-gray-900">Due Date</label>
+                <div class="mt-2">
+                    <input type="date"
+                           id="due-date"
+                           name="DueDate"
+                           value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           required
+                           class="block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                </div>
+            </div>
+
+            <div class="col-span-full">
+                <label for="note" class="block text-sm font-medium leading-6 text-gray-900">Note</label>
+                <div class="mt-2">
+                    <textarea id="note"
+                              name="Notes"
+                              rows="3"
+                              required
+                              class="block w-full rounded-md border-0 py-1.5 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"></textarea>
+                </div>
+            </div>
+
+            @(await Html.PartialAsync("_NewLineItems", new Invoice()))
+            
+            <!-- Form Actions -->
+            <div class="col-span-full flex items-center justify-end gap-x-6 pt-6 border-t border-gray-900/10">
+                <a href="@Url.Action("Index", "Home")" class="text-sm font-semibold leading-6 text-gray-900">Cancel</a>
+                <button type="submit"
+                        class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    Create Invoice
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
